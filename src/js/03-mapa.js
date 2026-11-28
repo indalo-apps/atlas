@@ -233,14 +233,24 @@ svg.attr("viewBox", HOME.join(" "));
 function alinearMapa() {
   svg.attr("preserveAspectRatio", canLayout === "below" && !vistaZona ? "xMidYMin meet" : null);
 }
-function zoomTo(ids) {
+// mantener = true cuando solo se reajusta el encuadre (cambia el tamaño del mapa, p. ej. al salir el mensaje
+// de acierto): se conserva el zoom y el punto que se estaba mirando, sin animación
+function zoomTo(ids, mantener) {
   const target = ids ? boundsOf(ids, 0.1) : HOME;
+  const t0 = d3.zoomTransform(svg.node()), seguir = mantener && t0.k > 1.01;
+  const mira = seguir ? t0.invert([vb[0] + vb[2] / 2, vb[1] + vb[3] / 2]) : null;
   vistaZona = !!ids; alinearMapa();
   const from = vb.join(" "), to = target.join(" ");
   vb = target;
   zoom.translateExtent([[target[0], target[1]], [target[0] + target[2], target[1] + target[3]]]);
+  if (seguir) {
+    const cx = target[0] + target[2] / 2, cy = target[1] + target[3] / 2;
+    svg.interrupt("vb").attr("viewBox", to);
+    svg.call(zoom.transform, d3.zoomIdentity.translate(cx - t0.k * mira[0], cy - t0.k * mira[1]).scale(t0.k));
+    return;
+  }
   svg.call(zoom.transform, d3.zoomIdentity);
-  svg.transition("vb").duration(reduceMotion() ? 0 : 600).attrTween("viewBox", () => d3.interpolateString(from, to));
+  svg.transition("vb").duration(reduceMotion() || mantener ? 0 : 600).attrTween("viewBox", () => d3.interpolateString(from, to));
 }
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 

@@ -46,7 +46,7 @@ function onResize() {
   resizeT = setTimeout(() => {
     if (layoutMap()) {
       gLbl.selectAll("*").remove();
-      zoomTo(S.region === "all" ? null : S.pool);
+      zoomTo(S.region === "all" ? null : S.pool, true);
     }
   }, 150);
 }
