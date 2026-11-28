@@ -31,6 +31,8 @@ jobs:
         run: python pruebas/partidas.py
       - name: Avisos de versión nueva
         run: python pruebas/actualizacion.py
+      - name: El zoom se conserva al acertar
+        run: python pruebas/zoom.py
   publicar:
     needs: probar
     runs-on: ubuntu-latest
