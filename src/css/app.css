@@ -286,7 +286,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.85re
   filter: drop-shadow(0 6px 10px var(--shadow)); }
 .shapebox p { margin: 0; color: var(--muted); font-weight: 700; font-size: .9rem; text-align: center; }
 /* 3.7 · Mapa España / Europa */
-.mapsub { grid-template-columns: repeat(2, 1fr) !important; margin-top: 6px; }
+.mapsub { grid-template-columns: repeat(3, 1fr) !important; margin-top: 6px; }
 .mapsub[hidden] { display: none !important; }
 .mapseg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
 .mapseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1.5px solid transparent;
@@ -548,3 +548,38 @@ button.minimap:focus-visible { outline: 2.5px solid var(--accent); outline-offse
 .cuenta b { font: 800 5.5rem/1 var(--f-display); color: var(--ink); }
 .cuenta span { font: 700 1.1rem/1 var(--f-body); color: var(--ink); }
 body.arranque #setcard { transition: none !important; } /* 5.1.1 · al abrir, la portada no sube desde abajo */
+
+/* ---------- 6.0 · Ríos y relieve ---------- */
+:root { --relieve: #8f6a43; --llano: #a98a5c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --relieve: #c9a274; --llano: #b99a6c; } }
+:root[data-theme="dark"] { --relieve: #c9a274; --llano: #b99a6c; }
+body.fisico .prov.nogame { fill: var(--land); stroke: color-mix(in srgb, var(--line) 45%, var(--land)); }
+body.fisico .cm-lbl { display: none; }
+.pat-llano { fill: var(--llano); } .pat-montana { stroke: var(--relieve); stroke-width: 1.1; }
+/* los puntos (picos, cabos, mares) se dibujan con su círculo; el trazado del lugar no se ve */
+.prov.fis.f-pico, .prov.fis.f-cabo, .prov.fis.f-mar { display: none; }
+/* Llanuras y macizos: textura, sin tapar las provincias de debajo */
+.prov.fis.f-llano { fill: url(#p-llano); stroke: var(--llano); stroke-width: 1; stroke-dasharray: 3 3; }
+.prov.fis.f-montana { fill: url(#p-montana); stroke: var(--relieve); stroke-width: 1; stroke-dasharray: 3 3; }
+.prov.fis.f-llano.off, .prov.fis.f-montana.off { fill: transparent; opacity: .35; }
+/* Ríos (finos) y sierras (franja ancha): se distinguen por el grosor, no solo por el color */
+.prov.fis.f-rio, .prov.fis.f-sierra { fill: none !important; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.prov.fis.f-rio { stroke: var(--river); stroke-width: 2.2px; }
+.prov.fis.f-sierra { stroke: var(--relieve); stroke-width: 9px; stroke-opacity: .55; }
+.prov.fis.f-rio.off, .prov.fis.f-sierra.off { opacity: .25; }
+.prov.fis.f-rio.selected, .prov.fis.f-sierra.selected { stroke: var(--accent); stroke-width: 6px; stroke-opacity: 1; }
+.prov.fis.f-rio.done-ok, .prov.fis.f-sierra.done-ok, .prov.fis.f-rio.flash-ok, .prov.fis.f-sierra.flash-ok, .prov.fis.f-rio.r-ok, .prov.fis.f-sierra.r-ok { stroke: var(--ok); stroke-width: 6px; stroke-opacity: 1; }
+.prov.fis.f-rio.flash-bad, .prov.fis.f-sierra.flash-bad { stroke: var(--bad); stroke-width: 6px; stroke-opacity: 1; stroke-dasharray: 8 5; }
+.prov.fis.f-rio.reveal, .prov.fis.f-sierra.reveal { stroke: var(--warn); stroke-width: 8px; stroke-opacity: 1; }
+.prov.fis.f-rio.r-meh, .prov.fis.f-sierra.r-meh { stroke: var(--warn); stroke-width: 6px; stroke-opacity: 1; stroke-dasharray: 1 7; }
+.prov.fis.f-rio.r-bad, .prov.fis.f-sierra.r-bad { stroke: var(--bad); stroke-width: 6px; stroke-opacity: 1; stroke-dasharray: 12 6; }
+.prov.fis.f-rio.p1, .prov.fis.f-sierra.p1 { stroke: var(--p1); stroke-width: 6px; stroke-opacity: 1; }
+.prov.fis.f-rio.p2, .prov.fis.f-sierra.p2 { stroke: var(--p2); stroke-width: 6px; stroke-opacity: 1; stroke-dasharray: 10 4; }
+.prov.fis.f-rio.kfocus, .prov.fis.f-sierra.kfocus { stroke: var(--ink); stroke-width: 6px; stroke-opacity: 1; }
+.linea-hit { fill: none; stroke: transparent; stroke-width: 18px; vector-effect: non-scaling-stroke; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }
+@media (hover: hover) { .linea-hit:hover { stroke: color-mix(in srgb, var(--accent) 16%, transparent); } }
+/* Picos con triángulo; mares y golfos con anillo de trazos; cabos, solo el punto */
+.simbolo { fill: none; stroke: var(--ink); stroke-width: 1.6px; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
+.simbolo.s-mar { stroke: var(--river); stroke-dasharray: 3 2; }
+body.fisico .prov.cm-dot { stroke-width: 1.4; }
+@media (max-width: 600px) { .prov.fis.f-sierra { stroke-width: 6px; } .linea-hit { stroke-width: 16px; } }

@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="5.1.2">
+<meta name="app-version" content="6.0">
 <title>Atlas</title>
 <meta name="author" content="Adela Moreno Vega y Carlos Moreno Otto">
 <meta name="copyright" content="© 2026 Adela Moreno Vega y Carlos Moreno Otto. Todos los derechos reservados.">
@@ -320,7 +320,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.85re
   filter: drop-shadow(0 6px 10px var(--shadow)); }
 .shapebox p { margin: 0; color: var(--muted); font-weight: 700; font-size: .9rem; text-align: center; }
 /* 3.7 · Mapa España / Europa */
-.mapsub { grid-template-columns: repeat(2, 1fr) !important; margin-top: 6px; }
+.mapsub { grid-template-columns: repeat(3, 1fr) !important; margin-top: 6px; }
 .mapsub[hidden] { display: none !important; }
 .mapseg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
 .mapseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1.5px solid transparent;
@@ -582,6 +582,41 @@ button.minimap:focus-visible { outline: 2.5px solid var(--accent); outline-offse
 .cuenta b { font: 800 5.5rem/1 var(--f-display); color: var(--ink); }
 .cuenta span { font: 700 1.1rem/1 var(--f-body); color: var(--ink); }
 body.arranque #setcard { transition: none !important; } /* 5.1.1 · al abrir, la portada no sube desde abajo */
+
+/* ---------- 6.0 · Ríos y relieve ---------- */
+:root { --relieve: #8f6a43; --llano: #a98a5c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --relieve: #c9a274; --llano: #b99a6c; } }
+:root[data-theme="dark"] { --relieve: #c9a274; --llano: #b99a6c; }
+body.fisico .prov.nogame { fill: var(--land); stroke: color-mix(in srgb, var(--line) 45%, var(--land)); }
+body.fisico .cm-lbl { display: none; }
+.pat-llano { fill: var(--llano); } .pat-montana { stroke: var(--relieve); stroke-width: 1.1; }
+/* los puntos (picos, cabos, mares) se dibujan con su círculo; el trazado del lugar no se ve */
+.prov.fis.f-pico, .prov.fis.f-cabo, .prov.fis.f-mar { display: none; }
+/* Llanuras y macizos: textura, sin tapar las provincias de debajo */
+.prov.fis.f-llano { fill: url(#p-llano); stroke: var(--llano); stroke-width: 1; stroke-dasharray: 3 3; }
+.prov.fis.f-montana { fill: url(#p-montana); stroke: var(--relieve); stroke-width: 1; stroke-dasharray: 3 3; }
+.prov.fis.f-llano.off, .prov.fis.f-montana.off { fill: transparent; opacity: .35; }
+/* Ríos (finos) y sierras (franja ancha): se distinguen por el grosor, no solo por el color */
+.prov.fis.f-rio, .prov.fis.f-sierra { fill: none !important; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.prov.fis.f-rio { stroke: var(--river); stroke-width: 2.2px; }
+.prov.fis.f-sierra { stroke: var(--relieve); stroke-width: 9px; stroke-opacity: .55; }
+.prov.fis.f-rio.off, .prov.fis.f-sierra.off { opacity: .25; }
+.prov.fis.f-rio.selected, .prov.fis.f-sierra.selected { stroke: var(--accent); stroke-width: 6px; stroke-opacity: 1; }
+.prov.fis.f-rio.done-ok, .prov.fis.f-sierra.done-ok, .prov.fis.f-rio.flash-ok, .prov.fis.f-sierra.flash-ok, .prov.fis.f-rio.r-ok, .prov.fis.f-sierra.r-ok { stroke: var(--ok); stroke-width: 6px; stroke-opacity: 1; }
+.prov.fis.f-rio.flash-bad, .prov.fis.f-sierra.flash-bad { stroke: var(--bad); stroke-width: 6px; stroke-opacity: 1; stroke-dasharray: 8 5; }
+.prov.fis.f-rio.reveal, .prov.fis.f-sierra.reveal { stroke: var(--warn); stroke-width: 8px; stroke-opacity: 1; }
+.prov.fis.f-rio.r-meh, .prov.fis.f-sierra.r-meh { stroke: var(--warn); stroke-width: 6px; stroke-opacity: 1; stroke-dasharray: 1 7; }
+.prov.fis.f-rio.r-bad, .prov.fis.f-sierra.r-bad { stroke: var(--bad); stroke-width: 6px; stroke-opacity: 1; stroke-dasharray: 12 6; }
+.prov.fis.f-rio.p1, .prov.fis.f-sierra.p1 { stroke: var(--p1); stroke-width: 6px; stroke-opacity: 1; }
+.prov.fis.f-rio.p2, .prov.fis.f-sierra.p2 { stroke: var(--p2); stroke-width: 6px; stroke-opacity: 1; stroke-dasharray: 10 4; }
+.prov.fis.f-rio.kfocus, .prov.fis.f-sierra.kfocus { stroke: var(--ink); stroke-width: 6px; stroke-opacity: 1; }
+.linea-hit { fill: none; stroke: transparent; stroke-width: 18px; vector-effect: non-scaling-stroke; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }
+@media (hover: hover) { .linea-hit:hover { stroke: color-mix(in srgb, var(--accent) 16%, transparent); } }
+/* Picos con triángulo; mares y golfos con anillo de trazos; cabos, solo el punto */
+.simbolo { fill: none; stroke: var(--ink); stroke-width: 1.6px; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
+.simbolo.s-mar { stroke: var(--river); stroke-dasharray: 3 2; }
+body.fisico .prov.cm-dot { stroke-width: 1.4; }
+@media (max-width: 600px) { .prov.fis.f-sierra { stroke-width: 6px; } .linea-hit { stroke-width: 16px; } }
 </style>
 <style>
 /* ===== Kit común: ayuda para instalar y aviso amarillo ===== */
@@ -847,9 +882,10 @@ const IK = (function(){
         <button type="button" data-mapa="af" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>África</button>
         <button type="button" data-mapa="oc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Oceanía</button>
       </div>
-      <div class="mapseg mapsub" role="group" aria-label="España por provincias o por comunidades" hidden>
+      <div class="mapseg mapsub" role="group" aria-label="España: provincias, comunidades o ríos y relieve" hidden>
         <button type="button" data-sub="es" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Provincias</button>
         <button type="button" data-sub="ca" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Comunidades</button>
+        <button type="button" data-sub="fi" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ríos y relieve</button>
       </div>
       <button type="button" class="zonebtn" id="zoneBtn" aria-haspopup="dialog">
         <svg class="zb-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>
@@ -931,7 +967,7 @@ const IK = (function(){
       <p class="ifnote" id="i-fnote" hidden></p>
       <p class="target-name" id="i-name">Toca una provincia</p>
       <dl>
-        <dt>Capital</dt><dd id="i-cap">—</dd>
+        <dt id="i-cap-l">Capital</dt><dd id="i-cap">—</dd>
         <dt id="i-ccaa-l">Comunidad</dt><dd id="i-ccaa">—</dd>
       </dl>
       <p class="note">Pasa el ratón o toca el mapa para ver cada provincia. Cuando quieras, pulsa «Empezar a jugar».</p>
@@ -1015,14 +1051,15 @@ try { window.ATLAS_YA_JUGABA = localStorage.length > 0; } catch (e) { window.ATL
 window.ATLAS_MAPA = (function () {
   try {
     var q = new URLSearchParams(location.search).get("mapa");
-    var Q = { europa: "eu", espana: "es", provincias: "es", comunidades: "ca", america: "am", asia: "as", africa: "af", oceania: "oc" };
+    var Q = { europa: "eu", espana: "es", provincias: "es", comunidades: "ca", fisico: "fi", relieve: "fi", rios: "fi", america: "am", asia: "as", africa: "af", oceania: "oc" };
     if (Q[q]) localStorage.setItem("atlas:mapa", JSON.stringify(Q[q]));
     var m = JSON.parse(localStorage.getItem("atlas:mapa"));
-    return ["eu", "am", "as", "af", "oc", "ca"].indexOf(m) >= 0 ? m : "es";
+    return ["eu", "am", "as", "af", "oc", "ca", "fi"].indexOf(m) >= 0 ? m : "es";
   } catch (e) { return "es"; }
 })();
-window.ATLAS_DATOS = { es: "espana.js", ca: "espana.js", eu: "europa.js", am: "america.js", as: "asia.js", af: "africa.js", oc: "oceania.js" };
-document.write('<script src="' + window.ATLAS_DATOS[window.ATLAS_MAPA] + '"><\/script>');
+window.ATLAS_DATOS = { es: "espana.js", ca: "espana.js", fi: ["espana.js", "fisico.js"], eu: "europa.js", am: "america.js", as: "asia.js", af: "africa.js", oc: "oceania.js" };
+// el mapa «Ríos y relieve» (6.0) usa el de España de fondo y, encima, sus propios datos
+[].concat(window.ATLAS_DATOS[window.ATLAS_MAPA]).forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); });
 </script>
 <script>
 // 5.0 · El mapa elegido lo decide el cargador de la página (src/js/cargador.js), que solo descarga sus datos
@@ -1117,6 +1154,7 @@ const GENT_CA = { "01": "andaluces", "02": "aragoneses", "03": "asturianos", "04
 // Palabras: «uno» y «unos» (provincia/provincias), «la» o «el», y «busca» (Encuéntrala/Encuéntralo)
 const PAL_PROV = { uno: "provincia", unos: "provincias", Uno: "Provincia", art: "la", busca: "Encuéntrala", toca: "Toca la provincia" };
 const PAL_COM = { uno: "comunidad", unos: "comunidades", Uno: "Comunidad", art: "la", busca: "Encuéntrala", toca: "Toca la comunidad" };
+const PAL_FIS = { uno: "lugar", unos: "lugares", Uno: "Lugar", art: "el", busca: "Encuéntralo", toca: "Toca el río, la sierra o el cabo" };
 const PAL_PAIS = { uno: "país", unos: "países", Uno: "País", art: "el", busca: "Encuéntralo", toca: "Toca el país" };
 const CONTINENTES = {
   am: () => ({ topo: AM_TOPO, P: AM_P, cap: AM_CAPXY, cont: "América", sub: "países, del Norte, Centro, Caribe y Sur", rot: [82, -18],
@@ -1143,6 +1181,11 @@ const FICHAS = Object.assign({
     dots: ["18", "19"], noShape: [], can: ["05"], islasCentro: "04", kp: "atlas:ca:", archivo: "atlas-comunidades.png",
     capIgual: ["13", "14", "18", "19"], capTxt: "Sin Madrid, Murcia, Ceuta y Melilla, cuya capital se llama como la comunidad",
     brand: 'Atlas · Comunidades<small><span class="num">17</span> comunidades y <span class="num">2</span> ciudades autónomas</small>' }),
+  // 6.0 · Ríos y relieve: el mapa de España de fondo y, encima, ríos, montañas, picos, costas e islas (fisico.js)
+  fi: () => ({ espana: true, fisico: true, topo: TOPO_ES, P: FI_P, cap: {}, vecinos: VECINOS_ES, pal: PAL_FIS, cont: "España", toda: "Todo el mapa",
+    dots: FI_GEO.features.filter(f => f.geometry.type === "Point").map(f => f.id), noShape: [], kp: "atlas:fi:", archivo: "atlas-rios-y-relieve.png",
+    can: ["i-tenerife", "i-grancanaria", "i-lanzarote", "i-fuerteventura", "i-palma", "i-gomera", "i-hierro", "p-teide", "p-roque"],
+    brand: 'Atlas · Ríos y relieve<small><span class="num">' + Object.keys(FI_P).length + '</span> ríos, montañas, picos, costas e islas</small>' }),
   eu: () => ({ topo: EU_TOPO, P: EU_P, cap: EU_CAPXY, pal: PAL_PAIS, cont: "Europa", dots: ["AD", "MC", "SM", "VA", "LI", "MT", "LU"], conRusia: true,
     extra: { zona: "Unión Europea", info: " · Unión Europea", voz: " De la Unión Europea." },
     capTxt: "Sin Andorra, Mónaco, San Marino, el Vaticano y Luxemburgo, que se llaman como su país",
@@ -1163,9 +1206,14 @@ const AM = !!CF;
 const EUR = MAPA === "eu";
 const EU = !M.espana;
 const CA = MAPA === "ca";
+const FI = !!M.fisico; // 6.0 · Ríos y relieve
 // Textos que cambian según el mapa: en comunidades, los de provincias se dicen de comunidades (mismo género)
 const aCom = t => typeof t === "string" ? t.replace(/provincias/g, "comunidades").replace(/provincia/g, "comunidad").replace(/Provincias/g, "Comunidades").replace(/Provincia/g, "Comunidad") : t;
-const tx = (es, eu, am) => AM && am !== undefined && am !== null ? am : EU ? eu : CA ? aCom(es) : es;
+// En Ríos y relieve se habla de «lugares» (el río, la sierra, el cabo…)
+const aFis = t => typeof t === "string" ? t.replace(/provincias respondidas/g, "lugares respondidos").replace(/provincia respondida/g, "lugar respondido")
+  .replace(/Encuéntrala/g, "Encuéntralo").replace(/una provincia/g, "un lugar").replace(/su provincia/g, "su lugar").replace(/qué provincia/g, "qué lugar").replace(/Qué provincia/g, "Qué lugar")
+  .replace(/provincias/g, "lugares").replace(/provincia/g, "lugar").replace(/Provincias/g, "Lugares").replace(/Provincia/g, "Lugar") : t;
+const tx = (es, eu, am) => AM && am !== undefined && am !== null ? am : EU ? eu : CA ? aCom(es) : FI ? aFis(es) : es;
 const KP = M.kp; // lo guardado (récords, repaso, zona) va aparte en cada mapa
 const TOPO = M.topo, VECINOS = M.vecinos || VACIO, RIOS = M.rios || VACIO;
 const CAPXY = M.cap, P = M.P;
@@ -1363,13 +1411,16 @@ const OPT_MODES = ["name", "shape", "flag"], TAP_MODES = ["find", "cap", "time",
 const ALL = Object.keys(P);
 // Zona extra de cada mapa de países: la Unión Europea en Europa; los países de habla hispana en América
 const EXTRA = M.extra || null;
-const REGIONS = [["all", M.toda]].concat(EXTRA && EU ? [["ue", EXTRA.zona + " (" + Object.keys(P).filter(id => P[id][4]).length + ")"]] : [], 
+// 6.0 · En Ríos y relieve hay además una zona con todos los ríos
+const RIOS_TODOS = "Todos los ríos", esRio = id => FI && id.startsWith("r-");
+const REGIONS = [["all", M.toda]].concat(EXTRA && EU ? [["ue", EXTRA.zona + " (" + Object.keys(P).filter(id => P[id][4]).length + ")"]] : [],
+  FI ? [["rios", RIOS_TODOS + " (" + Object.keys(P).filter(esRio).length + ")"]] : [], 
   [...new Set(ALL.map(id => P[id][3]))]
     .filter(c => ALL.filter(id => P[id][3] === c).length > 1)
     .sort((a, b) => a.localeCompare(b, "es"))
     .map(c => [c, c + " (" + ALL.filter(id => P[id][3] === c).length + ")"]));
-const ZN = r => r === "all" ? M.toda : r === "ue" ? EXTRA.zona : r;
-const enZona = (id, r) => r === "all" || (r === "ue" ? !!P[id][4] : P[id][3] === r);
+const ZN = r => r === "all" ? M.toda : r === "ue" ? EXTRA.zona : r === "rios" && FI ? RIOS_TODOS : r;
+const enZona = (id, r) => r === "all" || (r === "ue" ? !!P[id][4] : r === "rios" && FI ? esRio(id) : P[id][3] === r);
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -1431,8 +1482,13 @@ function announce(msg) { const a = $("#announce"); a.textContent = ""; setTimeou
 // ---------- Mapa ----------
 const W = 960, H = 600;
 const svg = d3.select("#map");
-const features = topojson.feature(TOPO, TOPO.objects.provinces).features;
-const gameFeatures = features.filter(f => P[f.id]);
+// 6.0 · Ríos y relieve: las provincias quedan de fondo y encima van los ríos, sierras, llanuras, islas y puntos de fisico.js
+const features = topojson.feature(TOPO, TOPO.objects.provinces).features.concat(FI ? FI_GEO.features : []);
+const tipo = f => f.properties && f.properties.t; // en Ríos y relieve: rio, sierra, llano, montana, isla, pico, cabo o mar
+const esLinea = f => FI && /Line/.test(f.geometry.type);
+// los ríos y sierras se dibujan sin el recorte del mapa compuesto, para que sigan por Portugal y Francia (como los ríos de fondo)
+let pathLinea = null;
+const gameFeatures = FI ? features.filter(f => !tipo(f)) : features.filter(f => P[f.id]); // en Ríos y relieve se encuadra como el mapa de provincias
 let projection, composite = false;
 if (AM) projection = d3.geoAzimuthalEqualArea().rotate(CF.rot).fitExtent([[10, 10], [W - 10, H - 10]], { type: "FeatureCollection", features: gameFeatures.map(principal) });
 else if (EU) projection = d3.geoAzimuthalEqualArea().rotate([-10, -52]).fitExtent([[10, 10], [W - 10, H - 10]], { type: "FeatureCollection", features: gameFeatures.filter(f => f.id !== "RU") });
@@ -1446,12 +1502,16 @@ const path = d3.geoPath(projection);
 
 svg.append("defs").html(
   '<pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" class="pat-bad-bg"/><line x1="1" y1="0" x2="1" y2="5" class="pat-bad-ln"/></pattern>' +
-  '<pattern id="dots" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" class="pat-meh-bg"/><circle cx="2.5" cy="2.5" r="0.9" class="pat-meh-dot"/></pattern>');
+  '<pattern id="dots" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" class="pat-meh-bg"/><circle cx="2.5" cy="2.5" r="0.9" class="pat-meh-dot"/></pattern>' +
+  // 6.0 · Ríos y relieve: llanuras punteadas y macizos rayados
+  '<pattern id="p-llano" patternUnits="userSpaceOnUse" width="6" height="6"><circle cx="3" cy="3" r="0.75" class="pat-llano"/></pattern>' +
+  '<pattern id="p-montana" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(-35)"><line x1="0" y1="3" x2="6" y2="3" class="pat-montana"/></pattern>');
 const gZoom = d3.select("#map").append("g");
 // Los vecinos se dibujan con la misma proyección de la península pero sin el recorte del mapa compuesto
 const projVec = composite
   ? d3.geoConicConformal().rotate([5, -38.6]).parallels([0, 60]).scale(projection.scale()).translate(projection.translate())
   : projection;
+pathLinea = d3.geoPath(projVec);
 const CAN = M.can;
 // Rusia: para encuadrar y rotular solo cuenta su parte europea, hasta el Volga
 const RU_GEO = [[19.5, 54.3], [30, 69.8], [48, 69.8], [48, 44], [37, 44]];
@@ -1472,13 +1532,17 @@ gZoom.append("path").attr("class", "landshadow").attr("transform", "translate(1.
 const canShadow = gZoom.append("path").attr("class", "landshadow").attr("d", path(topojson.merge(TOPO, geomsCan)));
 const gLand = gZoom.append("g");
 const provPaths = gLand.selectAll("path").data(features).join("path")
-  .attr("class", f => "prov" + (P[f.id] ? "" : " nogame"))
-  .attr("d", path)
+  .attr("class", f => "prov" + (P[f.id] ? "" : " nogame") + (tipo(f) ? " fis f-" + tipo(f) : ""))
+  .attr("d", f => esLinea(f) ? pathLinea(f) : path(f))
   .attr("data-id", f => f.id);
 // Ríos (solo se ven en Explorar)
 const gRios = gZoom.append("g").attr("aria-hidden", "true");
 const pathVec = d3.geoPath(projVec);
 gRios.selectAll("path").data(RIOS.features).join("path").attr("class", "rio").attr("d", pathVec);
+// Ríos y sierras se tocan en una franja invisible más ancha que la línea (el dedo no tiene que acertar en 2 px)
+const lineHits = gZoom.append("g").selectAll("path").data(features.filter(esLinea)).join("path")
+  .attr("class", f => "marker linea-hit h-" + tipo(f)).attr("data-id", f => f.id).attr("d", pathLinea);
+document.body.classList.toggle("fisico", FI);
 const rioLbl = gRios.selectAll("text").data(RIOS.features).join("text").attr("class", "rio-lbl").text(f => f.properties.name)
   .each(function (f) {
     const linea = f.geometry.coordinates.reduce((a, b) => b.length > a.length ? b : a);
@@ -1488,16 +1552,20 @@ const rioLbl = gRios.selectAll("text").data(RIOS.features).join("text").attr("cl
 // Bordes entre comunidades (España) o entre regiones de Europa, más marcados
 const bordesGrupos = () => EU ? topojson.mesh(TOPO, TOPO.objects.provinces, (a, b) => a !== b && P[a.id] && P[b.id] && P[a.id][3] !== P[b.id][3])
   : topojson.mesh(TOPO, TOPO.objects.autonomous_regions, (a, b) => a !== b);
-gZoom.append("path").attr("class", "ccaa").attr("d", path(bordesGrupos()));
+if (!FI) gZoom.append("path").attr("class", "ccaa").attr("d", path(bordesGrupos())); // en Ríos y relieve, sin bordes de comunidades: estorbaban a los ríos
 if (composite && projection.getCompositionBorders) gZoom.append("path").attr("class", "inset").attr("d", projection.getCompositionBorders());
 const gHint = gZoom.append("g");
 // Ceuta y Melilla son diminutas: un punto las hace visibles y un círculo invisible amplía la zona que se puede tocar
 const CM = features.filter(f => DOTS.includes(f.id));
 // En Europa el punto va en la capital (el Vaticano no tiene superficie en el mapa); Malta y Luxemburgo, en su centro
 const dotC = f => EU && !["MT", "LU"].includes(f.id) ? projection(CAPXY[f.id]) : path.centroid(f);
+const dotXY = f => CAN.includes(f.id) ? tCan(dotC(f)) : dotC(f); // 6.0 · los picos de Canarias van con su recuadro
 const cmDots = gZoom.append("g").selectAll("circle").data(CM).join("circle")
-  .attr("class", "prov cm-dot").attr("data-dot", f => f.id)
+  .attr("class", "prov cm-dot").attr("data-dot", f => f.id).attr("data-t", tipo)
   .attr("cx", f => dotC(f)[0]).attr("cy", f => dotC(f)[1]);
+// 6.0 · Ríos y relieve: los picos llevan un triángulo y los mares y golfos un anillo (se distinguen por la forma, no solo por el color)
+const simbolos = gZoom.append("g").attr("aria-hidden", "true").selectAll("path").data(CM.filter(f => ["pico", "mar"].includes(tipo(f)))).join("path")
+  .attr("class", f => "simbolo s-" + tipo(f));
 const cmLbl = gZoom.append("g").attr("aria-hidden", "true").selectAll("text").data(CM).join("text").attr("class", "cm-lbl")
   .attr("y", f => dotC(f)[1]).text(f => f.id === "VA" ? "Vaticano" : P[f.id][0]);
 const markers = gZoom.append("g").selectAll("circle").data(CM).join("circle")
@@ -1580,7 +1648,7 @@ function bOf(id) {
   if (EU && id === "RU") { const p = RU_GEO.map(projection); return [[d3.min(p, q => q[0]), d3.min(p, q => q[1])], [d3.max(p, q => q[0]), d3.max(p, q => q[1])]]; }
   if (EU && DOTS.includes(id)) { const c = dotC(featById[id]); return [c, c]; }
   if (EU) return bCache[id] || (bCache[id] = path.bounds(continental(featById[id])));
-  const b = path.bounds(featById[id]);
+  const b = (esLinea(featById[id]) ? pathLinea : path).bounds(featById[id]);
   return CAN.includes(id) ? [tCan(b[0]), tCan(b[1])] : b;
 }
 function boundsOf(ids, padK, extra) {
@@ -1621,9 +1689,16 @@ function setCanaryLayout(below) {
     if (A > 0.3 && HOME[2] / HOME[3] < A) { const w = HOME[3] * Math.min(A, 2); HOME[0] -= (w - HOME[2]) / 2; HOME[2] = w; }
   }
   svg.style("aspect-ratio", String(HOME[2] / HOME[3]));
-  markers.attr("r", HOME[2] * (EU ? 0.011 : 0.022));
-  cmDots.attr("r", HOME[2] * (EU ? 0.0045 : 0.0075));
-  cmLbl.attr("x", f => dotC(f)[0] + HOME[2] * (EU ? 0.008 : 0.012));
+  markers.attr("r", HOME[2] * (EU ? 0.011 : FI ? 0.016 : 0.022));
+  cmDots.attr("r", HOME[2] * (EU ? 0.0045 : FI ? 0.0058 : 0.0075));
+  cmLbl.attr("x", f => dotXY(f)[0] + HOME[2] * (EU ? 0.008 : 0.012));
+  if (FI) {
+    [cmDots, markers].forEach(g => g.attr("cx", f => dotXY(f)[0]).attr("cy", f => dotXY(f)[1]));
+    cmLbl.attr("y", f => dotXY(f)[1]);
+    const R = HOME[2] * 0.0135;
+    simbolos.attr("transform", f => "translate(" + dotXY(f) + ")")
+      .attr("d", f => tipo(f) === "pico" ? `M0,${-R}L${R * 0.87},${R * 0.5}L${-R * 0.87},${R * 0.5}Z` : `M${-R * 0.8},0a${R * 0.8},${R * 0.8} 0 1,0 ${R * 1.6},0a${R * 0.8},${R * 0.8} 0 1,0 ${-R * 1.6},0`);
+  }
   // con el recuadro debajo, los rótulos de África quedarían tapados
   paisText.attr("display", d => mode === "below" && (d[0] === "Marruecos" || d[0] === "Argelia") ? "none" : null);
   if (insetBox) {
@@ -1732,6 +1807,7 @@ function label(id, text, cls, ms) {
 function centroidOf(id) {
   // Para provincias con islas, usar el polígono más grande
   const f = featById[id];
+  if (FI) { const a = FI_ANCLA[id], c = projection(a) || projVec(a); return CAN.includes(id) ? tCan(c) : c; } // 6.0 · punto de cada lugar, calculado al generar los datos
   if (EU && DOTS.includes(id)) return dotC(f);
   if (EU && id === "RU") return projection([39.5, 56.8]);
   let c;
@@ -1767,6 +1843,7 @@ function applyRegionView() {
   if (typeof setKFocus === "function") setKFocus(null);
   provAll.classed("off", f => P[f.id] && !ids.includes(f.id));
   markers.classed("off", f => !ids.includes(f.id));
+  lineHits.classed("off", f => !ids.includes(f.id));
   cmDots.classed("off", f => !ids.includes(f.id));
   zoomTo(S.region === "all" ? null : ids);
   $("#regionLabel").textContent = S.region === "all" ? M.cont : ZN(S.region);
@@ -1991,6 +2068,7 @@ function pintarOpciones(opts) {
 }
 
 function hintRegion() {
+  if (FI) return FI_PISTA[S.cur]; // 6.0 · Ríos y relieve: una pista con palabras (por dónde pasa, dónde está)
   const ccaa = P[S.cur][3];
   const ids = ALL.filter(id => P[id][3] === ccaa);
   const geom = { type: "FeatureCollection", features: ids.map(id => featById[id]) };
@@ -2131,7 +2209,7 @@ function answer(id, btn) {
     toast(S.cur, "✓ " + (S.mode === "cap" ? cap + " · " + nm : S.mode === "gent" ? nm + " · " + gents(S.cur).join(" o ") : nm) + " <b>+" + pts + "</b>", "ok", 1200);
     fb.className = "feedback ok";
     fb.innerHTML = numify((S.tries === 0 ? "¡Correcto! +" : "Bien, a la " + (S.tries + 1) + "ª. +") + pts +
-      (S.mode === "cap" ? ". " + cap + " es la capital de " + nm + "." : (nm !== cap && !FCA() ? ". Capital: " + cap + "." : ".")));
+      (S.mode === "cap" ? ". " + cap + " es la capital de " + nm + "." : FI ? ". " + cap + "." : (nm !== cap && !FCA() ? ". Capital: " + cap + "." : ".")));
     if (S.mode === "flag") { const ft = document.createElement("span"); ft.className = "flagtxt"; ft.textContent = "Bandera de " + nm + ": " + bandera(S.cur) + "."; fb.appendChild(ft); }
     if (btn) $("#options").querySelectorAll("button").forEach(b => b.disabled = true);
     later(next, S.tries === 0 ? 1100 : 1600);
@@ -2147,6 +2225,7 @@ function answer(id, btn) {
   fb.className = "feedback bad";
   if (S.tries === 1) fb.textContent = btn ? "No es " + name(id) + ". Prueba otra vez." : "Eso es " + name(id) + ". Prueba otra vez.";
   else if (FCA()) { fb.className = "feedback bad"; fb.textContent = "Tampoco. Te queda un intento."; }
+  else if (FI) { const c = hintRegion(); fb.className = "feedback warn"; fb.textContent = "Pista: " + c + "."; later(() => toast(null, "Pista: <b>" + c + "</b>", "warn", 2400), 900); }
   else { const c = hintRegion(); fb.className = "feedback warn"; fb.textContent = "Pista: está en " + (CA ? "la zona " : "") + c + " (marcada en el mapa)."; later(() => toast(null, "Pista: está en " + (CA ? "la zona " : "") + "<b>" + c + "</b>", "warn", 2400), btn ? 0 : 900); }
   renderStats();
 }
@@ -2165,7 +2244,7 @@ function reveal() {
   $("#shapebox").hidden = true; $("#flagbox").hidden = true;
   const cap = P[S.cur][2], nm = name(S.cur);
   $("#feedback").className = "feedback warn";
-  $("#feedback").textContent = "Era " + nm + (nm !== cap && !FCA() ? " (capital: " + cap + ")" : "") + ". Volverá a salir más adelante." +
+  $("#feedback").textContent = "Era " + nm + (FI ? ". " + cap : nm !== cap && !FCA() ? " (capital: " + cap + ")" : "") + ". Volverá a salir más adelante." +
     (S.mode === "flag" ? " Su bandera: " + bandera(S.cur) + "." : "");
   // Repetición: vuelve a la cola unas preguntas más tarde, una sola vez
   if (!S.requeued[S.cur]) { S.requeued[S.cur] = true; S.queue.splice(Math.min(3, S.queue.length), 0, S.cur); S.total++; } // S.total cuenta preguntas; lo que se ve es S.n0
@@ -2313,7 +2392,7 @@ async function makeShareImage() {
   const x = cv.getContext("2d");
   const DISP = '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif', BODY = '"Atkinson Hyperlegible", system-ui, sans-serif';
   x.fillStyle = col.bg; x.fillRect(0, 0, W, H);
-  x.fillStyle = col.ink; x.font = "800 64px " + DISP; x.fillText((M.espana ? (CA ? "Atlas · Comunidades" : "Atlas · Provincias") : "Atlas de " + M.cont), 64, 112);
+  x.fillStyle = col.ink; x.font = "800 64px " + DISP; x.fillText((M.espana ? (CA ? "Atlas · Comunidades" : FI ? "Atlas · Ríos y relieve" : "Atlas · Provincias") : "Atlas de " + M.cont), 64, 112);
   x.fillStyle = col.muted; x.font = "700 34px " + BODY;
   x.fillText((MODOS[S.mode] || "") + " · " + ZN(S.region), 64, 164);
   // tarjeta del mapa
@@ -2338,11 +2417,18 @@ async function makeShareImage() {
   VECINOS.features.forEach(f => { const p2 = new Path2D(pathVec(f)); x.fill(p2); x.stroke(p2); });
   if (insetBox) withCan(() => { x.fillStyle = col.sea; x.fillRect(...insetBox); });
   features.forEach(f => {
+    if (FI && tipo(f) && !["isla"].includes(tipo(f))) { // 6.0 · ríos, sierras y llanuras: solo se ven si se han preguntado
+      const st = stateOf(f.id); if (!st) return;
+      const dibuja = () => { const p2 = new Path2D((esLinea(f) ? pathLinea : path)(f));
+        if (esLinea(f)) { x.strokeStyle = { ok: col.ok, meh: col.warn, bad: col.bad }[st]; x.lineWidth = lw(st === "ok" ? 7 : 6); x.lineCap = "round"; x.setLineDash(st === "ok" ? [] : st === "meh" ? [lw(2), lw(9)] : [lw(14), lw(8)]); x.stroke(p2); x.setLineDash([]); }
+        else if (f.geometry.type !== "Point") { x.fillStyle = fills[st]; x.globalAlpha = 0.8; x.fill(p2); x.globalAlpha = 1; } };
+      CAN.includes(f.id) ? withCan(dibuja) : dibuja(); return;
+    }
     const draw = () => { const p2 = new Path2D(path(f)); x.fillStyle = fillOf(f.id); x.fill(p2); x.strokeStyle = col.line; x.lineWidth = lw(1); x.stroke(p2); };
     CAN.includes(f.id) ? withCan(draw) : draw();
   });
-  x.strokeStyle = col.ccaa; x.lineWidth = lw(2.2); x.stroke(new Path2D(path(bordesGrupos())));
-  CM.forEach(f => { const c = dotC(f); x.beginPath(); x.arc(c[0], c[1], HOME[2] * (EU ? 0.005 : 0.008), 0, 7); x.fillStyle = fillOf(f.id); x.fill(); x.strokeStyle = col.ink; x.lineWidth = lw(2); x.stroke(); });
+  if (!FI) { x.strokeStyle = col.ccaa; x.lineWidth = lw(2.2); x.stroke(new Path2D(path(bordesGrupos()))); }
+  CM.forEach(f => { const c = dotXY(f); x.beginPath(); x.arc(c[0], c[1], HOME[2] * (EU ? 0.005 : 0.008), 0, 7); x.fillStyle = fillOf(f.id); x.fill(); x.strokeStyle = col.ink; x.lineWidth = lw(2); x.stroke(); });
   if (insetBox) withCan(() => { x.setLineDash([lw(8) / canT[0], lw(8) / canT[0]]); x.strokeStyle = col.line; x.lineWidth = lw(2) / canT[0]; x.strokeRect(...insetBox); });
   x.restore();
   // puntuación y resumen
@@ -2386,20 +2472,21 @@ function showInfo(id) {
   const [nm, alt, cap, ccaa] = P[id];
   $("#i-name").textContent = nm + (alt ? " / " + alt : "");
   $("#i-cap").textContent = cap; $("#i-ccaa").textContent = EU ? ccaa + (P[id][4] && EXTRA ? EXTRA.info : "") : ccaa;
-  if (EU || CA || !SIN_BANDERA.includes(id)) { $("#i-flag").src = flagSrc(id); $("#i-flag").alt = "Bandera de " + nm + ": " + bandera(id); $("#i-flag").hidden = false; }
+  if (FI) $("#i-flag").hidden = true; // Ríos y relieve: sin banderas
+  else if (EU || CA || !SIN_BANDERA.includes(id)) { $("#i-flag").src = flagSrc(id); $("#i-flag").alt = "Bandera de " + nm + ": " + bandera(id); $("#i-flag").hidden = false; }
   else $("#i-flag").hidden = true; // sin bandera provincial oficial
-  const nota = !EU && !CA && (SIN_BANDERA.includes(id) ? "No tiene bandera provincial." : NOTA_BANDERA[id]);
+  const nota = !EU && !CA && !FI && (SIN_BANDERA.includes(id) ? "No tiene bandera provincial." : NOTA_BANDERA[id]);
   $("#i-fnote").textContent = nota || ""; $("#i-fnote").hidden = !nota;
   provAll.classed("selected", f => f.id === id);
   gLbl.selectAll("*").remove();
-  if (!dotById[id] || (AM && curK < 3.5)) label(id, nm); // Ceuta y Melilla ya tienen su rótulo junto al punto
+  if (!dotById[id] || FI || (AM && curK < 3.5)) label(id, nm); // en Ríos y relieve los puntos no llevan rótulo fijo // Ceuta y Melilla ya tienen su rótulo junto al punto
   capDots.classed("on", d => d.id === id);
   const cd = capData.find(d => d.id === id);
   if (cd && cap !== nm) {
     const xy = CAN.includes(id) ? tCan(cd.xy) : cd.xy;
     capLbl.attr("x", xy[0] + HOME[2] * 0.009).attr("y", xy[1]).text(cap);
   } else capLbl.text("");
-  announce(nm + ". Capital: " + cap + ". " + ccaa + "." + (EU && P[id][4] && EXTRA ? EXTRA.voz : ""));
+  announce(nm + (FI ? ". " : ". Capital: ") + cap + ". " + ccaa + "." + (EU && P[id][4] && EXTRA ? EXTRA.voz : ""));
 }
 
 // ---------- Eventos ----------
@@ -2410,6 +2497,8 @@ function onMapClick(id) {
 }
 provPaths.on("click", (e, f) => onMapClick(f.id));
 markers.on("click", (e, f) => onMapClick(f.id));
+lineHits.on("click", (e, f) => onMapClick(f.id));
+lineHits.on("mouseenter", (e, f) => { if (S.mode === "explore" && matchMedia("(hover: hover)").matches) showInfo(f.id); });
 provPaths.on("mouseenter", (e, f) => { if (S.mode === "explore" && P[f.id] && matchMedia("(hover: hover)").matches) showInfo(f.id); });
 
 function pressMode(m) { document.querySelectorAll(".modes button[data-mode]").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === m)); }
@@ -2496,7 +2585,7 @@ REGIONS.forEach(([v]) => {
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="zn"></span><span class="zc"></span><span class="sr-only"></span>';
   b.querySelector(".zn").textContent = zoneName(v);
   b.querySelector(".zc").textContent = zoneCount(v);
-  b.querySelector(".sr-only").textContent = EU ? " países" : CA ? " comunidades" : v === "all" ? " provincias y ciudades" : " provincias";
+  b.querySelector(".sr-only").textContent = EU ? " países" : CA ? " comunidades" : FI ? " lugares" : v === "all" ? " provincias y ciudades" : " provincias";
   b.addEventListener("click", () => {
     if (S.region === v) return closeZones();
     if (enCurso()) { // se perdería lo respondido: se pregunta antes
@@ -2815,16 +2904,24 @@ if (CA) {
   $("#infocard .note").textContent = "Pasa el ratón o toca el mapa para ver cada comunidad. Cuando te sientas preparado, elige un modo de juego.";
   $(".zs-note").textContent = "Vale para todos los modos y se recuerda para la próxima vez. El número es cuántas comunidades tiene.";
 }
-$("#m-flag").hidden = false;
+if (FI) { // 6.0 · Ríos y relieve: solo los juegos de tocar en el mapa
+  ["#m-name", "#m-cap", "#m-gent", "#m-shape", "#m-flag"].forEach(s => $(s).hidden = true);
+  $(".mapwrap").setAttribute("aria-label", "Mapa de ríos y relieve de España");
+  $("#map").setAttribute("aria-label", "Mapa de ríos, montañas, picos, costas e islas de España. Flechas para moverte entre lugares, Intro para elegir, más y menos para acercar o alejar.");
+  $("#i-cap-l").textContent = "Datos"; $("#i-ccaa-l").textContent = "Grupo";
+  $("#infocard .note").textContent = "Pasa el ratón o toca el mapa para ver cada río, sierra, pico, cabo o isla. Cuando quieras, pulsa «Empezar a jugar».";
+  $(".zs-note").textContent = "Vale para todos los juegos y se recuerda para la próxima vez. El número es cuántos lugares tiene.";
+  $("#regionLabel").textContent = $("#regionChip").textContent = M.toda;
+} else $("#m-flag").hidden = false;
 // Las banderas del mapa se guardan en el móvil para poder jugar sin conexión
-setTimeout(() => {
+if (!FI) setTimeout(() => { // (Ríos y relieve no tiene banderas)
   const urls = EU || CA ? ALL.map(flagSrc) : ALL.filter(id => !SIN_BANDERA.includes(id)).map(flagSrc).concat(Object.values(CA_N).map(n => "banderas/es/ca-" + n + ".webp"));
   urls.forEach(u => { try { fetch(u).catch(() => {}); } catch (e) {} });
 }, 4000);
 document.querySelectorAll(".mapseg button[data-mapa]").forEach(b => {
-  const on = b.dataset.mapa === MAPA || (b.dataset.mapa === "es" && CA);
+  const on = b.dataset.mapa === MAPA || (b.dataset.mapa === "es" && (CA || FI));
   b.setAttribute("aria-pressed", on);
-  b.addEventListener("click", () => { if (!on) cambiarMapa(b.dataset.mapa === "es" ? (store.get("atlas:espana") === "ca" ? "ca" : "es") : b.dataset.mapa); });
+  b.addEventListener("click", () => { if (!on) cambiarMapa(b.dataset.mapa === "es" ? (["ca", "fi"].includes(store.get("atlas:espana")) ? store.get("atlas:espana") : "es") : b.dataset.mapa); });
 });
 document.querySelectorAll(".mapsub").forEach(g => g.hidden = EU); // la fila Provincias / Comunidades, solo en España
 document.querySelectorAll(".mapsub button").forEach(b => {
@@ -2839,7 +2936,7 @@ function cambiarMapa(m) {
     store.set("atlas:mapa", m); location.replace(location.pathname);
   };
   if (!enCurso()) return ir();
-  IK.hoja(`<div class="aj"><h2>¿Cambiar a ${{ eu: "Europa", am: "América", as: "Asia", af: "África", oc: "Oceanía", es: "las provincias de España", ca: "las comunidades de España" }[m]}?</h2><p>Perderás lo que llevas en esta partida. Tus récords y tu repaso de cada mapa se guardan aparte.</p>
+  IK.hoja(`<div class="aj"><h2>¿Cambiar a ${{ eu: "Europa", am: "América", as: "Asia", af: "África", oc: "Oceanía", es: "las provincias de España", ca: "las comunidades de España", fi: "los ríos y el relieve de España" }[m]}?</h2><p>Perderás lo que llevas en esta partida. Tus récords y tu repaso de cada mapa se guardan aparte.</p>
     <div class="ajrow"><button class="ik-btn ik-ghost" data-ik="cerrar">Seguir jugando</button><button class="ik-btn" id="mapaYes">Cambiar de mapa</button></div></div>`, "Cambiar de mapa");
   $("#mapaYes").onclick = ir;
 }
@@ -2918,6 +3015,10 @@ requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.
 (function () {
   const VERSION = document.querySelector('meta[name="app-version"]').content;
   const NOVEDADES = [
+    ["6.0", ["🏞️ ¡Nuevo mapa: Ríos y relieve! En España, elige «Ríos y relieve»: 109 ríos, cordilleras, mesetas, depresiones, picos, cabos, mares y golfos e islas, para la ESO",
+             "👆 Encuéntralo, Contrarreloj y Duelo: toca cada río o sierra en el mapa; tras dos fallos, una pista de por dónde pasa",
+             "🗂️ Zonas por vertientes (cantábrica, atlántica y mediterránea), todos los ríos, relieve, picos, cabos, mares e islas",
+             "🔺 Los picos llevan triángulo y los mares un anillo; los ríos son finos y las sierras anchas: no depende del color"]],
     ["5.1.2", ["🛠️ Al acertar con el mapa ampliado, el zoom ya no vuelve al principio: sigues donde estabas"]],
     ["5.1.1", ["🛠️ Al cambiar de mapa la pantalla ya no salta: la portada se queda donde estabas"]],
     ["5.1", ["▶️ Botón grande «Empezar a jugar» en la portada",
@@ -2989,7 +3090,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.
       <p>Creada por <b>Adela Moreno Vega</b> y <b>Carlos Moreno Otto</b>.</p>
       <p class="ik-muted">© ${new Date().getFullYear()} Adela Moreno Vega y Carlos Moreno Otto. Todos los derechos reservados. Uso personal y educativo gratuito.</p>
       <h3>Fuentes</h3>
-      <p class="ik-muted">Mapa de Europa: Natural Earth (dominio público), con Crimea dentro de Ucrania y Chipre entero. Regiones de Europa: geoesquema de la ONU (M49), con Chipre en el sur. Banderas: flag-icons, de Panayiotis Lipiridis (licencia MIT). Mapa de América: Natural Earth (dominio público), sin Hawái; Groenlandia, Guayana Francesa, Puerto Rico y las Malvinas, de fondo. Regiones de América: geoesquema de la ONU (M49), con México en América Central. Bolivia: capital constitucional Sucre (el Gobierno está en La Paz). Mapas de Asia, África y Oceanía: Natural Earth (dominio público), con Somalilandia dentro de Somalia; Taiwán, el Sáhara Occidental y los territorios no independientes, de fondo. Regiones: geoesquema de la ONU (M49). Israel y Palestina no salen en Capitales porque su capital está en disputa. Guinea Ecuatorial: Ciudad de la Paz, capital desde enero de 2026. Banderas de las provincias y comunidades de España: Wikimedia Commons, vía iso3166-flag-icons de Andrew McKenna (licencia MIT); algunas provincias usan como bandera la de su diputación provincial.</p>
+      <p class="ik-muted">Mapa de Europa: Natural Earth (dominio público), con Crimea dentro de Ucrania y Chipre entero. Regiones de Europa: geoesquema de la ONU (M49), con Chipre en el sur. Banderas: flag-icons, de Panayiotis Lipiridis (licencia MIT). Mapa de América: Natural Earth (dominio público), sin Hawái; Groenlandia, Guayana Francesa, Puerto Rico y las Malvinas, de fondo. Regiones de América: geoesquema de la ONU (M49), con México en América Central. Bolivia: capital constitucional Sucre (el Gobierno está en La Paz). Mapas de Asia, África y Oceanía: Natural Earth (dominio público), con Somalilandia dentro de Somalia; Taiwán, el Sáhara Occidental y los territorios no independientes, de fondo. Regiones: geoesquema de la ONU (M49). Israel y Palestina no salen en Capitales porque su capital está en disputa. Guinea Ecuatorial: Ciudad de la Paz, capital desde enero de 2026. Banderas de las provincias y comunidades de España: Wikimedia Commons, vía iso3166-flag-icons de Andrew McKenna (licencia MIT); algunas provincias usan como bandera la de su diputación provincial. Ríos y relieve: los ríos grandes y sus afluentes, de Natural Earth (dominio público); los ríos cortos, las cordilleras, las mesetas y las depresiones tienen un trazado aproximado, dibujado para la app a escala de mapa escolar; las islas, del mapa del IGN (es-atlas). Altitudes de los picos: las más usadas en los libros de texto.</p>
       <h3>Aviso</h3>
       <p class="ik-muted">Esta app es una ayuda para repasar y puede contener errores. <b>En caso de error o duda, la fuente fiable es el material oficial de la asignatura</b> (libro de texto y apuntes del profesorado).</p>
       <h3>Versión</h3>

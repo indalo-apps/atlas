@@ -25,16 +25,24 @@ if (CA) {
   $("#infocard .note").textContent = "Pasa el ratón o toca el mapa para ver cada comunidad. Cuando te sientas preparado, elige un modo de juego.";
   $(".zs-note").textContent = "Vale para todos los modos y se recuerda para la próxima vez. El número es cuántas comunidades tiene.";
 }
-$("#m-flag").hidden = false;
+if (FI) { // 6.0 · Ríos y relieve: solo los juegos de tocar en el mapa
+  ["#m-name", "#m-cap", "#m-gent", "#m-shape", "#m-flag"].forEach(s => $(s).hidden = true);
+  $(".mapwrap").setAttribute("aria-label", "Mapa de ríos y relieve de España");
+  $("#map").setAttribute("aria-label", "Mapa de ríos, montañas, picos, costas e islas de España. Flechas para moverte entre lugares, Intro para elegir, más y menos para acercar o alejar.");
+  $("#i-cap-l").textContent = "Datos"; $("#i-ccaa-l").textContent = "Grupo";
+  $("#infocard .note").textContent = "Pasa el ratón o toca el mapa para ver cada río, sierra, pico, cabo o isla. Cuando quieras, pulsa «Empezar a jugar».";
+  $(".zs-note").textContent = "Vale para todos los juegos y se recuerda para la próxima vez. El número es cuántos lugares tiene.";
+  $("#regionLabel").textContent = $("#regionChip").textContent = M.toda;
+} else $("#m-flag").hidden = false;
 // Las banderas del mapa se guardan en el móvil para poder jugar sin conexión
-setTimeout(() => {
+if (!FI) setTimeout(() => { // (Ríos y relieve no tiene banderas)
   const urls = EU || CA ? ALL.map(flagSrc) : ALL.filter(id => !SIN_BANDERA.includes(id)).map(flagSrc).concat(Object.values(CA_N).map(n => "banderas/es/ca-" + n + ".webp"));
   urls.forEach(u => { try { fetch(u).catch(() => {}); } catch (e) {} });
 }, 4000);
 document.querySelectorAll(".mapseg button[data-mapa]").forEach(b => {
-  const on = b.dataset.mapa === MAPA || (b.dataset.mapa === "es" && CA);
+  const on = b.dataset.mapa === MAPA || (b.dataset.mapa === "es" && (CA || FI));
   b.setAttribute("aria-pressed", on);
-  b.addEventListener("click", () => { if (!on) cambiarMapa(b.dataset.mapa === "es" ? (store.get("atlas:espana") === "ca" ? "ca" : "es") : b.dataset.mapa); });
+  b.addEventListener("click", () => { if (!on) cambiarMapa(b.dataset.mapa === "es" ? (["ca", "fi"].includes(store.get("atlas:espana")) ? store.get("atlas:espana") : "es") : b.dataset.mapa); });
 });
 document.querySelectorAll(".mapsub").forEach(g => g.hidden = EU); // la fila Provincias / Comunidades, solo en España
 document.querySelectorAll(".mapsub button").forEach(b => {
@@ -49,7 +57,7 @@ function cambiarMapa(m) {
     store.set("atlas:mapa", m); location.replace(location.pathname);
   };
   if (!enCurso()) return ir();
-  IK.hoja(`<div class="aj"><h2>¿Cambiar a ${{ eu: "Europa", am: "América", as: "Asia", af: "África", oc: "Oceanía", es: "las provincias de España", ca: "las comunidades de España" }[m]}?</h2><p>Perderás lo que llevas en esta partida. Tus récords y tu repaso de cada mapa se guardan aparte.</p>
+  IK.hoja(`<div class="aj"><h2>¿Cambiar a ${{ eu: "Europa", am: "América", as: "Asia", af: "África", oc: "Oceanía", es: "las provincias de España", ca: "las comunidades de España", fi: "los ríos y el relieve de España" }[m]}?</h2><p>Perderás lo que llevas en esta partida. Tus récords y tu repaso de cada mapa se guardan aparte.</p>
     <div class="ajrow"><button class="ik-btn ik-ghost" data-ik="cerrar">Seguir jugando</button><button class="ik-btn" id="mapaYes">Cambiar de mapa</button></div></div>`, "Cambiar de mapa");
   $("#mapaYes").onclick = ir;
 }

@@ -1,8 +1,13 @@
 // ---------- Mapa ----------
 const W = 960, H = 600;
 const svg = d3.select("#map");
-const features = topojson.feature(TOPO, TOPO.objects.provinces).features;
-const gameFeatures = features.filter(f => P[f.id]);
+// 6.0 · Ríos y relieve: las provincias quedan de fondo y encima van los ríos, sierras, llanuras, islas y puntos de fisico.js
+const features = topojson.feature(TOPO, TOPO.objects.provinces).features.concat(FI ? FI_GEO.features : []);
+const tipo = f => f.properties && f.properties.t; // en Ríos y relieve: rio, sierra, llano, montana, isla, pico, cabo o mar
+const esLinea = f => FI && /Line/.test(f.geometry.type);
+// los ríos y sierras se dibujan sin el recorte del mapa compuesto, para que sigan por Portugal y Francia (como los ríos de fondo)
+let pathLinea = null;
+const gameFeatures = FI ? features.filter(f => !tipo(f)) : features.filter(f => P[f.id]); // en Ríos y relieve se encuadra como el mapa de provincias
 let projection, composite = false;
 if (AM) projection = d3.geoAzimuthalEqualArea().rotate(CF.rot).fitExtent([[10, 10], [W - 10, H - 10]], { type: "FeatureCollection", features: gameFeatures.map(principal) });
 else if (EU) projection = d3.geoAzimuthalEqualArea().rotate([-10, -52]).fitExtent([[10, 10], [W - 10, H - 10]], { type: "FeatureCollection", features: gameFeatures.filter(f => f.id !== "RU") });
@@ -16,12 +21,16 @@ const path = d3.geoPath(projection);
 
 svg.append("defs").html(
   '<pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" class="pat-bad-bg"/><line x1="1" y1="0" x2="1" y2="5" class="pat-bad-ln"/></pattern>' +
-  '<pattern id="dots" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" class="pat-meh-bg"/><circle cx="2.5" cy="2.5" r="0.9" class="pat-meh-dot"/></pattern>');
+  '<pattern id="dots" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" class="pat-meh-bg"/><circle cx="2.5" cy="2.5" r="0.9" class="pat-meh-dot"/></pattern>' +
+  // 6.0 · Ríos y relieve: llanuras punteadas y macizos rayados
+  '<pattern id="p-llano" patternUnits="userSpaceOnUse" width="6" height="6"><circle cx="3" cy="3" r="0.75" class="pat-llano"/></pattern>' +
+  '<pattern id="p-montana" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(-35)"><line x1="0" y1="3" x2="6" y2="3" class="pat-montana"/></pattern>');
 const gZoom = d3.select("#map").append("g");
 // Los vecinos se dibujan con la misma proyección de la península pero sin el recorte del mapa compuesto
 const projVec = composite
   ? d3.geoConicConformal().rotate([5, -38.6]).parallels([0, 60]).scale(projection.scale()).translate(projection.translate())
   : projection;
+pathLinea = d3.geoPath(projVec);
 const CAN = M.can;
 // Rusia: para encuadrar y rotular solo cuenta su parte europea, hasta el Volga
 const RU_GEO = [[19.5, 54.3], [30, 69.8], [48, 69.8], [48, 44], [37, 44]];
@@ -42,13 +51,17 @@ gZoom.append("path").attr("class", "landshadow").attr("transform", "translate(1.
 const canShadow = gZoom.append("path").attr("class", "landshadow").attr("d", path(topojson.merge(TOPO, geomsCan)));
 const gLand = gZoom.append("g");
 const provPaths = gLand.selectAll("path").data(features).join("path")
-  .attr("class", f => "prov" + (P[f.id] ? "" : " nogame"))
-  .attr("d", path)
+  .attr("class", f => "prov" + (P[f.id] ? "" : " nogame") + (tipo(f) ? " fis f-" + tipo(f) : ""))
+  .attr("d", f => esLinea(f) ? pathLinea(f) : path(f))
   .attr("data-id", f => f.id);
 // Ríos (solo se ven en Explorar)
 const gRios = gZoom.append("g").attr("aria-hidden", "true");
 const pathVec = d3.geoPath(projVec);
 gRios.selectAll("path").data(RIOS.features).join("path").attr("class", "rio").attr("d", pathVec);
+// Ríos y sierras se tocan en una franja invisible más ancha que la línea (el dedo no tiene que acertar en 2 px)
+const lineHits = gZoom.append("g").selectAll("path").data(features.filter(esLinea)).join("path")
+  .attr("class", f => "marker linea-hit h-" + tipo(f)).attr("data-id", f => f.id).attr("d", pathLinea);
+document.body.classList.toggle("fisico", FI);
 const rioLbl = gRios.selectAll("text").data(RIOS.features).join("text").attr("class", "rio-lbl").text(f => f.properties.name)
   .each(function (f) {
     const linea = f.geometry.coordinates.reduce((a, b) => b.length > a.length ? b : a);
@@ -58,16 +71,20 @@ const rioLbl = gRios.selectAll("text").data(RIOS.features).join("text").attr("cl
 // Bordes entre comunidades (España) o entre regiones de Europa, más marcados
 const bordesGrupos = () => EU ? topojson.mesh(TOPO, TOPO.objects.provinces, (a, b) => a !== b && P[a.id] && P[b.id] && P[a.id][3] !== P[b.id][3])
   : topojson.mesh(TOPO, TOPO.objects.autonomous_regions, (a, b) => a !== b);
-gZoom.append("path").attr("class", "ccaa").attr("d", path(bordesGrupos()));
+if (!FI) gZoom.append("path").attr("class", "ccaa").attr("d", path(bordesGrupos())); // en Ríos y relieve, sin bordes de comunidades: estorbaban a los ríos
 if (composite && projection.getCompositionBorders) gZoom.append("path").attr("class", "inset").attr("d", projection.getCompositionBorders());
 const gHint = gZoom.append("g");
 // Ceuta y Melilla son diminutas: un punto las hace visibles y un círculo invisible amplía la zona que se puede tocar
 const CM = features.filter(f => DOTS.includes(f.id));
 // En Europa el punto va en la capital (el Vaticano no tiene superficie en el mapa); Malta y Luxemburgo, en su centro
 const dotC = f => EU && !["MT", "LU"].includes(f.id) ? projection(CAPXY[f.id]) : path.centroid(f);
+const dotXY = f => CAN.includes(f.id) ? tCan(dotC(f)) : dotC(f); // 6.0 · los picos de Canarias van con su recuadro
 const cmDots = gZoom.append("g").selectAll("circle").data(CM).join("circle")
-  .attr("class", "prov cm-dot").attr("data-dot", f => f.id)
+  .attr("class", "prov cm-dot").attr("data-dot", f => f.id).attr("data-t", tipo)
   .attr("cx", f => dotC(f)[0]).attr("cy", f => dotC(f)[1]);
+// 6.0 · Ríos y relieve: los picos llevan un triángulo y los mares y golfos un anillo (se distinguen por la forma, no solo por el color)
+const simbolos = gZoom.append("g").attr("aria-hidden", "true").selectAll("path").data(CM.filter(f => ["pico", "mar"].includes(tipo(f)))).join("path")
+  .attr("class", f => "simbolo s-" + tipo(f));
 const cmLbl = gZoom.append("g").attr("aria-hidden", "true").selectAll("text").data(CM).join("text").attr("class", "cm-lbl")
   .attr("y", f => dotC(f)[1]).text(f => f.id === "VA" ? "Vaticano" : P[f.id][0]);
 const markers = gZoom.append("g").selectAll("circle").data(CM).join("circle")
@@ -150,7 +167,7 @@ function bOf(id) {
   if (EU && id === "RU") { const p = RU_GEO.map(projection); return [[d3.min(p, q => q[0]), d3.min(p, q => q[1])], [d3.max(p, q => q[0]), d3.max(p, q => q[1])]]; }
   if (EU && DOTS.includes(id)) { const c = dotC(featById[id]); return [c, c]; }
   if (EU) return bCache[id] || (bCache[id] = path.bounds(continental(featById[id])));
-  const b = path.bounds(featById[id]);
+  const b = (esLinea(featById[id]) ? pathLinea : path).bounds(featById[id]);
   return CAN.includes(id) ? [tCan(b[0]), tCan(b[1])] : b;
 }
 function boundsOf(ids, padK, extra) {
@@ -191,9 +208,16 @@ function setCanaryLayout(below) {
     if (A > 0.3 && HOME[2] / HOME[3] < A) { const w = HOME[3] * Math.min(A, 2); HOME[0] -= (w - HOME[2]) / 2; HOME[2] = w; }
   }
   svg.style("aspect-ratio", String(HOME[2] / HOME[3]));
-  markers.attr("r", HOME[2] * (EU ? 0.011 : 0.022));
-  cmDots.attr("r", HOME[2] * (EU ? 0.0045 : 0.0075));
-  cmLbl.attr("x", f => dotC(f)[0] + HOME[2] * (EU ? 0.008 : 0.012));
+  markers.attr("r", HOME[2] * (EU ? 0.011 : FI ? 0.016 : 0.022));
+  cmDots.attr("r", HOME[2] * (EU ? 0.0045 : FI ? 0.0058 : 0.0075));
+  cmLbl.attr("x", f => dotXY(f)[0] + HOME[2] * (EU ? 0.008 : 0.012));
+  if (FI) {
+    [cmDots, markers].forEach(g => g.attr("cx", f => dotXY(f)[0]).attr("cy", f => dotXY(f)[1]));
+    cmLbl.attr("y", f => dotXY(f)[1]);
+    const R = HOME[2] * 0.0135;
+    simbolos.attr("transform", f => "translate(" + dotXY(f) + ")")
+      .attr("d", f => tipo(f) === "pico" ? `M0,${-R}L${R * 0.87},${R * 0.5}L${-R * 0.87},${R * 0.5}Z` : `M${-R * 0.8},0a${R * 0.8},${R * 0.8} 0 1,0 ${R * 1.6},0a${R * 0.8},${R * 0.8} 0 1,0 ${-R * 1.6},0`);
+  }
   // con el recuadro debajo, los rótulos de África quedarían tapados
   paisText.attr("display", d => mode === "below" && (d[0] === "Marruecos" || d[0] === "Argelia") ? "none" : null);
   if (insetBox) {

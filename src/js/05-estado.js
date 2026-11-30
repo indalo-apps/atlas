@@ -16,6 +16,7 @@ function applyRegionView() {
   if (typeof setKFocus === "function") setKFocus(null);
   provAll.classed("off", f => P[f.id] && !ids.includes(f.id));
   markers.classed("off", f => !ids.includes(f.id));
+  lineHits.classed("off", f => !ids.includes(f.id));
   cmDots.classed("off", f => !ids.includes(f.id));
   zoomTo(S.region === "all" ? null : ids);
   $("#regionLabel").textContent = S.region === "all" ? M.cont : ZN(S.region);

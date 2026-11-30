@@ -11,7 +11,7 @@ async function makeShareImage() {
   const x = cv.getContext("2d");
   const DISP = '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif', BODY = '"Atkinson Hyperlegible", system-ui, sans-serif';
   x.fillStyle = col.bg; x.fillRect(0, 0, W, H);
-  x.fillStyle = col.ink; x.font = "800 64px " + DISP; x.fillText((M.espana ? (CA ? "Atlas · Comunidades" : "Atlas · Provincias") : "Atlas de " + M.cont), 64, 112);
+  x.fillStyle = col.ink; x.font = "800 64px " + DISP; x.fillText((M.espana ? (CA ? "Atlas · Comunidades" : FI ? "Atlas · Ríos y relieve" : "Atlas · Provincias") : "Atlas de " + M.cont), 64, 112);
   x.fillStyle = col.muted; x.font = "700 34px " + BODY;
   x.fillText((MODOS[S.mode] || "") + " · " + ZN(S.region), 64, 164);
   // tarjeta del mapa
@@ -36,11 +36,18 @@ async function makeShareImage() {
   VECINOS.features.forEach(f => { const p2 = new Path2D(pathVec(f)); x.fill(p2); x.stroke(p2); });
   if (insetBox) withCan(() => { x.fillStyle = col.sea; x.fillRect(...insetBox); });
   features.forEach(f => {
+    if (FI && tipo(f) && !["isla"].includes(tipo(f))) { // 6.0 · ríos, sierras y llanuras: solo se ven si se han preguntado
+      const st = stateOf(f.id); if (!st) return;
+      const dibuja = () => { const p2 = new Path2D((esLinea(f) ? pathLinea : path)(f));
+        if (esLinea(f)) { x.strokeStyle = { ok: col.ok, meh: col.warn, bad: col.bad }[st]; x.lineWidth = lw(st === "ok" ? 7 : 6); x.lineCap = "round"; x.setLineDash(st === "ok" ? [] : st === "meh" ? [lw(2), lw(9)] : [lw(14), lw(8)]); x.stroke(p2); x.setLineDash([]); }
+        else if (f.geometry.type !== "Point") { x.fillStyle = fills[st]; x.globalAlpha = 0.8; x.fill(p2); x.globalAlpha = 1; } };
+      CAN.includes(f.id) ? withCan(dibuja) : dibuja(); return;
+    }
     const draw = () => { const p2 = new Path2D(path(f)); x.fillStyle = fillOf(f.id); x.fill(p2); x.strokeStyle = col.line; x.lineWidth = lw(1); x.stroke(p2); };
     CAN.includes(f.id) ? withCan(draw) : draw();
   });
-  x.strokeStyle = col.ccaa; x.lineWidth = lw(2.2); x.stroke(new Path2D(path(bordesGrupos())));
-  CM.forEach(f => { const c = dotC(f); x.beginPath(); x.arc(c[0], c[1], HOME[2] * (EU ? 0.005 : 0.008), 0, 7); x.fillStyle = fillOf(f.id); x.fill(); x.strokeStyle = col.ink; x.lineWidth = lw(2); x.stroke(); });
+  if (!FI) { x.strokeStyle = col.ccaa; x.lineWidth = lw(2.2); x.stroke(new Path2D(path(bordesGrupos()))); }
+  CM.forEach(f => { const c = dotXY(f); x.beginPath(); x.arc(c[0], c[1], HOME[2] * (EU ? 0.005 : 0.008), 0, 7); x.fillStyle = fillOf(f.id); x.fill(); x.strokeStyle = col.ink; x.lineWidth = lw(2); x.stroke(); });
   if (insetBox) withCan(() => { x.setLineDash([lw(8) / canT[0], lw(8) / canT[0]]); x.strokeStyle = col.line; x.lineWidth = lw(2) / canT[0]; x.strokeRect(...insetBox); });
   x.restore();
   // puntuación y resumen

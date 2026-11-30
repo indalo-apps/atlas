@@ -1,7 +1,7 @@
 // © 2026 Adela Moreno Vega y Carlos Moreno Otto. Todos los derechos reservados.
 // Service worker del Atlas: guarda el juego para usarlo sin conexión.
 // Al subir una versión nueva, cambia el nombre de la caché y se borra la anterior.
-const CACHE = "atlas-v5.1.2-20261128";
+const CACHE = "atlas-v6.0-20261130";
 const ARCHIVOS = [
   "./",
   "index.html",
@@ -18,6 +18,7 @@ const ARCHIVOS = [
   "asia.js",
   "africa.js",
   "oceania.js",
+  "fisico.js",
   "fonts.css",
   "icon-192.png",
   "icon-512.png",

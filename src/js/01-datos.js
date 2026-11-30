@@ -90,6 +90,7 @@ const GENT_CA = { "01": "andaluces", "02": "aragoneses", "03": "asturianos", "04
 // Palabras: «uno» y «unos» (provincia/provincias), «la» o «el», y «busca» (Encuéntrala/Encuéntralo)
 const PAL_PROV = { uno: "provincia", unos: "provincias", Uno: "Provincia", art: "la", busca: "Encuéntrala", toca: "Toca la provincia" };
 const PAL_COM = { uno: "comunidad", unos: "comunidades", Uno: "Comunidad", art: "la", busca: "Encuéntrala", toca: "Toca la comunidad" };
+const PAL_FIS = { uno: "lugar", unos: "lugares", Uno: "Lugar", art: "el", busca: "Encuéntralo", toca: "Toca el río, la sierra o el cabo" };
 const PAL_PAIS = { uno: "país", unos: "países", Uno: "País", art: "el", busca: "Encuéntralo", toca: "Toca el país" };
 const CONTINENTES = {
   am: () => ({ topo: AM_TOPO, P: AM_P, cap: AM_CAPXY, cont: "América", sub: "países, del Norte, Centro, Caribe y Sur", rot: [82, -18],
@@ -116,6 +117,11 @@ const FICHAS = Object.assign({
     dots: ["18", "19"], noShape: [], can: ["05"], islasCentro: "04", kp: "atlas:ca:", archivo: "atlas-comunidades.png",
     capIgual: ["13", "14", "18", "19"], capTxt: "Sin Madrid, Murcia, Ceuta y Melilla, cuya capital se llama como la comunidad",
     brand: 'Atlas · Comunidades<small><span class="num">17</span> comunidades y <span class="num">2</span> ciudades autónomas</small>' }),
+  // 6.0 · Ríos y relieve: el mapa de España de fondo y, encima, ríos, montañas, picos, costas e islas (fisico.js)
+  fi: () => ({ espana: true, fisico: true, topo: TOPO_ES, P: FI_P, cap: {}, vecinos: VECINOS_ES, pal: PAL_FIS, cont: "España", toda: "Todo el mapa",
+    dots: FI_GEO.features.filter(f => f.geometry.type === "Point").map(f => f.id), noShape: [], kp: "atlas:fi:", archivo: "atlas-rios-y-relieve.png",
+    can: ["i-tenerife", "i-grancanaria", "i-lanzarote", "i-fuerteventura", "i-palma", "i-gomera", "i-hierro", "p-teide", "p-roque"],
+    brand: 'Atlas · Ríos y relieve<small><span class="num">' + Object.keys(FI_P).length + '</span> ríos, montañas, picos, costas e islas</small>' }),
   eu: () => ({ topo: EU_TOPO, P: EU_P, cap: EU_CAPXY, pal: PAL_PAIS, cont: "Europa", dots: ["AD", "MC", "SM", "VA", "LI", "MT", "LU"], conRusia: true,
     extra: { zona: "Unión Europea", info: " · Unión Europea", voz: " De la Unión Europea." },
     capTxt: "Sin Andorra, Mónaco, San Marino, el Vaticano y Luxemburgo, que se llaman como su país",
@@ -136,9 +142,14 @@ const AM = !!CF;
 const EUR = MAPA === "eu";
 const EU = !M.espana;
 const CA = MAPA === "ca";
+const FI = !!M.fisico; // 6.0 · Ríos y relieve
 // Textos que cambian según el mapa: en comunidades, los de provincias se dicen de comunidades (mismo género)
 const aCom = t => typeof t === "string" ? t.replace(/provincias/g, "comunidades").replace(/provincia/g, "comunidad").replace(/Provincias/g, "Comunidades").replace(/Provincia/g, "Comunidad") : t;
-const tx = (es, eu, am) => AM && am !== undefined && am !== null ? am : EU ? eu : CA ? aCom(es) : es;
+// En Ríos y relieve se habla de «lugares» (el río, la sierra, el cabo…)
+const aFis = t => typeof t === "string" ? t.replace(/provincias respondidas/g, "lugares respondidos").replace(/provincia respondida/g, "lugar respondido")
+  .replace(/Encuéntrala/g, "Encuéntralo").replace(/una provincia/g, "un lugar").replace(/su provincia/g, "su lugar").replace(/qué provincia/g, "qué lugar").replace(/Qué provincia/g, "Qué lugar")
+  .replace(/provincias/g, "lugares").replace(/provincia/g, "lugar").replace(/Provincias/g, "Lugares").replace(/Provincia/g, "Lugar") : t;
+const tx = (es, eu, am) => AM && am !== undefined && am !== null ? am : EU ? eu : CA ? aCom(es) : FI ? aFis(es) : es;
 const KP = M.kp; // lo guardado (récords, repaso, zona) va aparte en cada mapa
 const TOPO = M.topo, VECINOS = M.vecinos || VACIO, RIOS = M.rios || VACIO;
 const CAPXY = M.cap, P = M.P;
@@ -336,13 +347,16 @@ const OPT_MODES = ["name", "shape", "flag"], TAP_MODES = ["find", "cap", "time",
 const ALL = Object.keys(P);
 // Zona extra de cada mapa de países: la Unión Europea en Europa; los países de habla hispana en América
 const EXTRA = M.extra || null;
-const REGIONS = [["all", M.toda]].concat(EXTRA && EU ? [["ue", EXTRA.zona + " (" + Object.keys(P).filter(id => P[id][4]).length + ")"]] : [], 
+// 6.0 · En Ríos y relieve hay además una zona con todos los ríos
+const RIOS_TODOS = "Todos los ríos", esRio = id => FI && id.startsWith("r-");
+const REGIONS = [["all", M.toda]].concat(EXTRA && EU ? [["ue", EXTRA.zona + " (" + Object.keys(P).filter(id => P[id][4]).length + ")"]] : [],
+  FI ? [["rios", RIOS_TODOS + " (" + Object.keys(P).filter(esRio).length + ")"]] : [], 
   [...new Set(ALL.map(id => P[id][3]))]
     .filter(c => ALL.filter(id => P[id][3] === c).length > 1)
     .sort((a, b) => a.localeCompare(b, "es"))
     .map(c => [c, c + " (" + ALL.filter(id => P[id][3] === c).length + ")"]));
-const ZN = r => r === "all" ? M.toda : r === "ue" ? EXTRA.zona : r;
-const enZona = (id, r) => r === "all" || (r === "ue" ? !!P[id][4] : P[id][3] === r);
+const ZN = r => r === "all" ? M.toda : r === "ue" ? EXTRA.zona : r === "rios" && FI ? RIOS_TODOS : r;
+const enZona = (id, r) => r === "all" || (r === "ue" ? !!P[id][4] : r === "rios" && FI ? esRio(id) : P[id][3] === r);
 
 const $ = s => document.querySelector(s);
 const store = {

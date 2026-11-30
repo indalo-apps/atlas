@@ -59,7 +59,7 @@ function answer(id, btn) {
     toast(S.cur, "✓ " + (S.mode === "cap" ? cap + " · " + nm : S.mode === "gent" ? nm + " · " + gents(S.cur).join(" o ") : nm) + " <b>+" + pts + "</b>", "ok", 1200);
     fb.className = "feedback ok";
     fb.innerHTML = numify((S.tries === 0 ? "¡Correcto! +" : "Bien, a la " + (S.tries + 1) + "ª. +") + pts +
-      (S.mode === "cap" ? ". " + cap + " es la capital de " + nm + "." : (nm !== cap && !FCA() ? ". Capital: " + cap + "." : ".")));
+      (S.mode === "cap" ? ". " + cap + " es la capital de " + nm + "." : FI ? ". " + cap + "." : (nm !== cap && !FCA() ? ". Capital: " + cap + "." : ".")));
     if (S.mode === "flag") { const ft = document.createElement("span"); ft.className = "flagtxt"; ft.textContent = "Bandera de " + nm + ": " + bandera(S.cur) + "."; fb.appendChild(ft); }
     if (btn) $("#options").querySelectorAll("button").forEach(b => b.disabled = true);
     later(next, S.tries === 0 ? 1100 : 1600);
@@ -75,6 +75,7 @@ function answer(id, btn) {
   fb.className = "feedback bad";
   if (S.tries === 1) fb.textContent = btn ? "No es " + name(id) + ". Prueba otra vez." : "Eso es " + name(id) + ". Prueba otra vez.";
   else if (FCA()) { fb.className = "feedback bad"; fb.textContent = "Tampoco. Te queda un intento."; }
+  else if (FI) { const c = hintRegion(); fb.className = "feedback warn"; fb.textContent = "Pista: " + c + "."; later(() => toast(null, "Pista: <b>" + c + "</b>", "warn", 2400), 900); }
   else { const c = hintRegion(); fb.className = "feedback warn"; fb.textContent = "Pista: está en " + (CA ? "la zona " : "") + c + " (marcada en el mapa)."; later(() => toast(null, "Pista: está en " + (CA ? "la zona " : "") + "<b>" + c + "</b>", "warn", 2400), btn ? 0 : 900); }
   renderStats();
 }
@@ -93,7 +94,7 @@ function reveal() {
   $("#shapebox").hidden = true; $("#flagbox").hidden = true;
   const cap = P[S.cur][2], nm = name(S.cur);
   $("#feedback").className = "feedback warn";
-  $("#feedback").textContent = "Era " + nm + (nm !== cap && !FCA() ? " (capital: " + cap + ")" : "") + ". Volverá a salir más adelante." +
+  $("#feedback").textContent = "Era " + nm + (FI ? ". " + cap : nm !== cap && !FCA() ? " (capital: " + cap + ")" : "") + ". Volverá a salir más adelante." +
     (S.mode === "flag" ? " Su bandera: " + bandera(S.cur) + "." : "");
   // Repetición: vuelve a la cola unas preguntas más tarde, una sola vez
   if (!S.requeued[S.cur]) { S.requeued[S.cur] = true; S.queue.splice(Math.min(3, S.queue.length), 0, S.cur); S.total++; } // S.total cuenta preguntas; lo que se ve es S.n0
