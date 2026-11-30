@@ -91,6 +91,7 @@ const GENT_CA = { "01": "andaluces", "02": "aragoneses", "03": "asturianos", "04
 const PAL_PROV = { uno: "provincia", unos: "provincias", Uno: "Provincia", art: "la", busca: "Encuéntrala", toca: "Toca la provincia" };
 const PAL_COM = { uno: "comunidad", unos: "comunidades", Uno: "Comunidad", art: "la", busca: "Encuéntrala", toca: "Toca la comunidad" };
 const PAL_FIS = { uno: "lugar", unos: "lugares", Uno: "Lugar", art: "el", busca: "Encuéntralo", toca: "Toca el río, la sierra o el cabo" };
+const PAL_MAR = { uno: "lugar", unos: "lugares", Uno: "Lugar", art: "el", busca: "Encuéntralo", toca: "Toca el océano, el mar o el estrecho" };
 const PAL_PAIS = { uno: "país", unos: "países", Uno: "País", art: "el", busca: "Encuéntralo", toca: "Toca el país" };
 const CONTINENTES = {
   am: () => ({ topo: AM_TOPO, P: AM_P, cap: AM_CAPXY, cont: "América", sub: "países, del Norte, Centro, Caribe y Sur", rot: [82, -18],
@@ -118,10 +119,15 @@ const FICHAS = Object.assign({
     capIgual: ["13", "14", "18", "19"], capTxt: "Sin Madrid, Murcia, Ceuta y Melilla, cuya capital se llama como la comunidad",
     brand: 'Atlas · Comunidades<small><span class="num">17</span> comunidades y <span class="num">2</span> ciudades autónomas</small>' }),
   // 6.0 · Ríos y relieve: el mapa de España de fondo y, encima, ríos, montañas, picos, costas e islas (fisico.js)
-  fi: () => ({ espana: true, fisico: true, topo: TOPO_ES, P: FI_P, cap: {}, vecinos: VECINOS_ES, pal: PAL_FIS, cont: "España", toda: "Todo el mapa",
+  fi: () => ({ espana: true, fisico: true, capa: { geo: FI_GEO, ancla: FI_ANCLA, pista: FI_PISTA }, topo: TOPO_ES, P: FI_P, cap: {}, vecinos: VECINOS_ES, pal: PAL_FIS, cont: "España", toda: "Todo el mapa",
     dots: FI_GEO.features.filter(f => f.geometry.type === "Point").map(f => f.id), noShape: [], kp: "atlas:fi:", archivo: "atlas-rios-y-relieve.png",
     can: ["i-tenerife", "i-grancanaria", "i-lanzarote", "i-fuerteventura", "i-palma", "i-gomera", "i-hierro", "p-teide", "p-roque"],
     brand: 'Atlas · Ríos y relieve<small><span class="num">' + Object.keys(FI_P).length + '</span> ríos, montañas, picos, costas e islas</small>' }),
+  // 7.0 · Mundo · Océanos y mares: los países de fondo y, debajo de ellos, los océanos, mares y golfos; los estrechos, con punto (mundo.js)
+  mu: () => ({ fisico: true, mundo: true, capa: { geo: MU_GEO, ancla: MU_ANCLA, pista: MU_PISTA, debajo: true }, topo: MU_TOPO, P: MU_P, cap: {}, pal: PAL_MAR,
+    cont: "Mundo", toda: "Todo el mundo", paises: [], dots: MU_GEO.features.filter(f => f.geometry.type === "Point").map(f => f.id), noShape: [], kp: "atlas:mu:",
+    archivo: "atlas-oceanos-y-mares.png",
+    brand: 'Atlas · Océanos y mares<small><span class="num">' + Object.keys(MU_P).length + '</span> océanos, mares, golfos, estrechos y canales</small>' }),
   eu: () => ({ topo: EU_TOPO, P: EU_P, cap: EU_CAPXY, pal: PAL_PAIS, cont: "Europa", dots: ["AD", "MC", "SM", "VA", "LI", "MT", "LU"], conRusia: true,
     extra: { zona: "Unión Europea", info: " · Unión Europea", voz: " De la Unión Europea." },
     capTxt: "Sin Andorra, Mónaco, San Marino, el Vaticano y Luxemburgo, que se llaman como su país",
@@ -140,9 +146,10 @@ const M = (() => { // la ficha del mapa elegido, con lo que falte rellenado
 const CF = M.continente ? M : null;
 const AM = !!CF;
 const EUR = MAPA === "eu";
-const EU = !M.espana;
+const EU = !M.espana && !M.fisico;
 const CA = MAPA === "ca";
-const FI = !!M.fisico; // 6.0 · Ríos y relieve
+const FI = !!M.fisico; // 6.0 · mapas físicos: Ríos y relieve (fi) y, desde 7.0, Océanos y mares (mu)
+const MU = MAPA === "mu";
 // Textos que cambian según el mapa: en comunidades, los de provincias se dicen de comunidades (mismo género)
 const aCom = t => typeof t === "string" ? t.replace(/provincias/g, "comunidades").replace(/provincia/g, "comunidad").replace(/Provincias/g, "Comunidades").replace(/Provincia/g, "Comunidad") : t;
 // En Ríos y relieve se habla de «lugares» (el río, la sierra, el cabo…)
@@ -348,9 +355,9 @@ const ALL = Object.keys(P);
 // Zona extra de cada mapa de países: la Unión Europea en Europa; los países de habla hispana en América
 const EXTRA = M.extra || null;
 // 6.0 · En Ríos y relieve hay además una zona con todos los ríos
-const RIOS_TODOS = "Todos los ríos", esRio = id => FI && id.startsWith("r-");
+const RIOS_TODOS = "Todos los ríos", esRio = id => MAPA === "fi" && id.startsWith("r-");
 const REGIONS = [["all", M.toda]].concat(EXTRA && EU ? [["ue", EXTRA.zona + " (" + Object.keys(P).filter(id => P[id][4]).length + ")"]] : [],
-  FI ? [["rios", RIOS_TODOS + " (" + Object.keys(P).filter(esRio).length + ")"]] : [], 
+  MAPA === "fi" ? [["rios", RIOS_TODOS + " (" + Object.keys(P).filter(esRio).length + ")"]] : [], 
   [...new Set(ALL.map(id => P[id][3]))]
     .filter(c => ALL.filter(id => P[id][3] === c).length > 1)
     .sort((a, b) => a.localeCompare(b, "es"))

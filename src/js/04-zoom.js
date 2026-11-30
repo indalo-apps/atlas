@@ -46,7 +46,7 @@ function label(id, text, cls, ms) {
 function centroidOf(id) {
   // Para provincias con islas, usar el polígono más grande
   const f = featById[id];
-  if (FI) { const a = FI_ANCLA[id], c = projection(a) || projVec(a); return CAN.includes(id) ? tCan(c) : c; } // 6.0 · punto de cada lugar, calculado al generar los datos
+  if (FI) { const a = M.capa.ancla[id], c = projection(a) || projVec(a); return CAN.includes(id) ? tCan(c) : c; } // 6.0 · punto de cada lugar, calculado al generar los datos
   if (EU && DOTS.includes(id)) return dotC(f);
   if (EU && id === "RU") return projection([39.5, 56.8]);
   let c;

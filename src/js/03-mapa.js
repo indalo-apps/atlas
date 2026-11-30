@@ -2,14 +2,17 @@
 const W = 960, H = 600;
 const svg = d3.select("#map");
 // 6.0 · Ríos y relieve: las provincias quedan de fondo y encima van los ríos, sierras, llanuras, islas y puntos de fisico.js
-const features = topojson.feature(TOPO, TOPO.objects.provinces).features.concat(FI ? FI_GEO.features : []);
+// 7.0 · en Océanos y mares, los mares van debajo de los países (la costa la marca la tierra)
+const fondo = topojson.feature(TOPO, TOPO.objects.provinces).features, capa = FI ? M.capa.geo.features : [];
+const features = M.capa && M.capa.debajo ? capa.filter(f => f.geometry.type !== "Point").concat(fondo, capa.filter(f => f.geometry.type === "Point")) : fondo.concat(capa);
 const tipo = f => f.properties && f.properties.t; // en Ríos y relieve: rio, sierra, llano, montana, isla, pico, cabo o mar
 const esLinea = f => FI && /Line/.test(f.geometry.type);
 // los ríos y sierras se dibujan sin el recorte del mapa compuesto, para que sigan por Portugal y Francia (como los ríos de fondo)
 let pathLinea = null;
 const gameFeatures = FI ? features.filter(f => !tipo(f)) : features.filter(f => P[f.id]); // en Ríos y relieve se encuadra como el mapa de provincias
 let projection, composite = false;
-if (AM) projection = d3.geoAzimuthalEqualArea().rotate(CF.rot).fitExtent([[10, 10], [W - 10, H - 10]], { type: "FeatureCollection", features: gameFeatures.map(principal) });
+if (MU) projection = d3.geoNaturalEarth1().rotate([-10, 0]).fitExtent([[10, 10], [W - 10, H - 10]], { type: "Sphere" }); // 7.0 · el mundo entero
+else if (AM) projection = d3.geoAzimuthalEqualArea().rotate(CF.rot).fitExtent([[10, 10], [W - 10, H - 10]], { type: "FeatureCollection", features: gameFeatures.map(principal) });
 else if (EU) projection = d3.geoAzimuthalEqualArea().rotate([-10, -52]).fitExtent([[10, 10], [W - 10, H - 10]], { type: "FeatureCollection", features: gameFeatures.filter(f => f.id !== "RU") });
 else try {
   projection = d3.geoConicConformalSpain().fitExtent([[10, 10], [W - 10, H - 10]], { type: "FeatureCollection", features: gameFeatures });
@@ -18,6 +21,7 @@ else try {
   projection = d3.geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], { type: "FeatureCollection", features: gameFeatures });
 }
 const path = d3.geoPath(projection);
+if (MU) svg.append("path").attr("class", "esfera").attr("d", path({ type: "Sphere" })); // el contorno del mundo, como fondo del mar
 
 svg.append("defs").html(
   '<pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" class="pat-bad-bg"/><line x1="1" y1="0" x2="1" y2="5" class="pat-bad-ln"/></pattern>' +
@@ -61,7 +65,7 @@ gRios.selectAll("path").data(RIOS.features).join("path").attr("class", "rio").at
 // Ríos y sierras se tocan en una franja invisible más ancha que la línea (el dedo no tiene que acertar en 2 px)
 const lineHits = gZoom.append("g").selectAll("path").data(features.filter(esLinea)).join("path")
   .attr("class", f => "marker linea-hit h-" + tipo(f)).attr("data-id", f => f.id).attr("d", pathLinea);
-document.body.classList.toggle("fisico", FI);
+document.body.classList.toggle("fisico", FI); document.body.classList.toggle("mundo", MU);
 const rioLbl = gRios.selectAll("text").data(RIOS.features).join("text").attr("class", "rio-lbl").text(f => f.properties.name)
   .each(function (f) {
     const linea = f.geometry.coordinates.reduce((a, b) => b.length > a.length ? b : a);
@@ -94,7 +98,7 @@ const markers = gZoom.append("g").selectAll("circle").data(CM).join("circle")
 const provAll = gZoom.selectAll(".prov");
 const dotById = {}; cmDots.each(function (f) { dotById[f.id] = this; });
 const gPais = gZoom.append("g").attr("aria-hidden", "true");
-const PAISES = AM ? CF.paises
+const PAISES = M.paises ? M.paises : AM ? CF.paises
   : EU ? [["Turquía", [34, 39.3]], ["Kazajistán", [55, 48.6], 0.8], ["Georgia", [43.6, 42.2], 0.6], ["Marruecos", [-5.2, 34.4], 0.7], ["Argelia", [3, 34.6], 0.7], ["Túnez", [9.4, 34.6], 0.6], ["Kosovo", [20.9, 42.62], 0.45]]
   : [["Portugal", [-7.75, 40.6]], ["Francia", [0.4, 43.65]], ["Andorra", [1.55, 42.75], 0.6], ["Marruecos", [-4.6, 34.95]], ["Argelia", [-0.4, 35.0]]];
 const paisText = gPais.selectAll("text").data(PAISES).join("text").attr("class", "pais")
@@ -112,7 +116,7 @@ function placeCaps() {
   capDots.attr("cx", d => (CAN.includes(d.id) ? tCan(d.xy) : d.xy)[0]).attr("cy", d => (CAN.includes(d.id) ? tCan(d.xy) : d.xy)[1])
     .attr("r", HOME[2] * 0.0045);
 }
-const insetLbl = gPais.append("text").attr("class", "inset-lbl").text(EU ? "" : "Islas Canarias");
+const insetLbl = gPais.append("text").attr("class", "inset-lbl").text(EU || !M.espana ? "" : "Islas Canarias");
 // Nombres de todas las provincias: solo se ven en Explorar con el mapa acercado
 const gNames = gZoom.append("g").attr("aria-hidden", "true");
 const gLbl = gZoom.append("g");
@@ -208,8 +212,8 @@ function setCanaryLayout(below) {
     if (A > 0.3 && HOME[2] / HOME[3] < A) { const w = HOME[3] * Math.min(A, 2); HOME[0] -= (w - HOME[2]) / 2; HOME[2] = w; }
   }
   svg.style("aspect-ratio", String(HOME[2] / HOME[3]));
-  markers.attr("r", HOME[2] * (EU ? 0.011 : FI ? 0.016 : 0.022));
-  cmDots.attr("r", HOME[2] * (EU ? 0.0045 : FI ? 0.0058 : 0.0075));
+  markers.attr("r", HOME[2] * (EU || MU ? 0.011 : FI ? 0.016 : 0.022));
+  cmDots.attr("r", HOME[2] * (EU || MU ? 0.0045 : FI ? 0.0058 : 0.0075));
   cmLbl.attr("x", f => dotXY(f)[0] + HOME[2] * (EU ? 0.008 : 0.012));
   if (FI) {
     [cmDots, markers].forEach(g => g.attr("cx", f => dotXY(f)[0]).attr("cy", f => dotXY(f)[1]));

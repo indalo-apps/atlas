@@ -1,4 +1,4 @@
-# Prueba del mapa «Ríos y relieve» (6.0): cada lugar tiene datos y pista, se dibuja y SE PUEDE TOCAR
+# Prueba de los mapas físicos, «Ríos y relieve» (6.0) y «Océanos y mares» (7.0): cada lugar tiene datos y pista, se dibuja y SE PUEDE TOCAR
 # (en el centro de cada río o sierra, en cada punto y en cada isla o llanura, lo que hay encima es ese lugar),
 # los puntos de Canarias caen dentro de su recuadro y no se pide ningún archivo que no exista (antes pedía banderas).
 # Necesita el servidor local:  python3 -m http.server 8765   →   python3 pruebas/fisico.py   → «TOTAL ERRORES: 0»
@@ -13,8 +13,8 @@ JS = r"""
   for (const id of ALL) {
     const p = P[id];
     if (!p || p.length < 4 || !p[0] || !p[2] || !p[3]) err.push('datos incompletos ' + id);
-    if (!FI_PISTA[id]) err.push('sin pista ' + id);
-    if (!FI_ANCLA[id]) err.push('sin ancla ' + id);
+    if (!M.capa.pista[id]) err.push('sin pista ' + id);
+    if (!M.capa.ancla[id]) err.push('sin ancla ' + id);
     const f = featById[id]; if (!f) { err.push('sin geometría ' + id); continue; }
     // ¿se puede tocar? Se prueban varios sitios del lugar (a lo largo del río o la sierra, por dentro de la isla o la llanura)
     // y basta con que en alguno lo de encima sea ese lugar (un pico encima de su sierra es normal)
@@ -24,7 +24,7 @@ JS = r"""
     if (hit && hit.tagName === 'path') { const L = hit.getTotalLength(); for (let i = 1; i < 20; i++) pts.push(aPantalla(hit, hit.getPointAtLength(L * i / 20))); }
     else if (hit) { const r = hit.getBoundingClientRect(); pts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); }
     else { const el = byId[id], bb = el.getBBox();
-      for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { const q = new DOMPoint(bb.x + bb.width * i / 8, bb.y + bb.height * j / 8); if (el.isPointInFill(q)) pts.push(aPantalla(el, q)); } }
+      const n = bb.width > 300 ? 40 : 8; for (let i = 1; i < n; i++) for (let j = 1; j < n; j++) { const q = new DOMPoint(bb.x + bb.width * i / n, bb.y + bb.height * j / n); if (el.isPointInFill(q)) pts.push(aPantalla(el, q)); } }
     const dentro = pts.filter(q => enPantalla(q.x, q.y));
     if (!dentro.length) { err.push('fuera de la pantalla ' + id); continue; }
     const tops = dentro.map(q => { const e = document.elementFromPoint(q.x, q.y); return e && e.getAttribute && e.getAttribute('data-id'); });
@@ -50,18 +50,19 @@ async def main():
     total = 0
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for vp in [{"width": 1280, "height": 800}, {"width": 390, "height": 844}]:
+        for mapa in ["fisico", "mundo"]:
+         for vp in [{"width": 1280, "height": 800}, {"width": 390, "height": 844}]:
             for tema in ["light", "dark"]:
                 pg = await b.new_page(viewport=vp, color_scheme=tema); malos = []
                 pg.on("response", lambda r: r.status >= 400 and malos.append(str(r.status) + " " + r.url))
                 pg.on("pageerror", lambda e: malos.append("pageerror: " + str(e)))
-                await pg.goto("http://localhost:8765/?mapa=fisico"); await pg.wait_for_timeout(1500)
+                await pg.goto("http://localhost:8765/?mapa=" + mapa); await pg.wait_for_timeout(1500)
                 await pg.evaluate("() => { S.mode = 'find'; pressMode('find'); newGame(); closeSheet(); }"); await pg.wait_for_timeout(900)  # en el móvil se abre en la portada
                 r = await pg.evaluate(JS)
                 await pg.wait_for_timeout(4500)  # lo que se pide más tarde (antes, las banderas)
                 e = r["err"] + malos
                 # en el móvil, sin acercar, algunos lugares pequeños quedan debajo de otros: se avisa, no es error
-                print(f"[{vp['width']} {tema}] {r['n']} lugares · errores {len(e)} · tapados sin acercar {len(r['aviso'])}")
+                print(f"[{mapa} {vp['width']} {tema}] {r['n']} lugares · errores {len(e)} · tapados sin acercar {len(r['aviso'])}")
                 for x in e[:20]: print("   ✗", x)
                 if vp["width"] == 1280 and r["aviso"]:
                     for x in r["aviso"]: print("   · tapado:", x)

@@ -11,7 +11,7 @@ async function makeShareImage() {
   const x = cv.getContext("2d");
   const DISP = '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif', BODY = '"Atkinson Hyperlegible", system-ui, sans-serif';
   x.fillStyle = col.bg; x.fillRect(0, 0, W, H);
-  x.fillStyle = col.ink; x.font = "800 64px " + DISP; x.fillText((M.espana ? (CA ? "Atlas · Comunidades" : FI ? "Atlas · Ríos y relieve" : "Atlas · Provincias") : "Atlas de " + M.cont), 64, 112);
+  x.fillStyle = col.ink; x.font = "800 64px " + DISP; x.fillText((MU ? "Atlas · Océanos y mares" : M.espana ? (CA ? "Atlas · Comunidades" : FI ? "Atlas · Ríos y relieve" : "Atlas · Provincias") : "Atlas de " + M.cont), 64, 112);
   x.fillStyle = col.muted; x.font = "700 34px " + BODY;
   x.fillText((MODOS[S.mode] || "") + " · " + ZN(S.region), 64, 164);
   // tarjeta del mapa
@@ -36,7 +36,7 @@ async function makeShareImage() {
   VECINOS.features.forEach(f => { const p2 = new Path2D(pathVec(f)); x.fill(p2); x.stroke(p2); });
   if (insetBox) withCan(() => { x.fillStyle = col.sea; x.fillRect(...insetBox); });
   features.forEach(f => {
-    if (FI && tipo(f) && !["isla"].includes(tipo(f))) { // 6.0 · ríos, sierras y llanuras: solo se ven si se han preguntado
+    if (FI && tipo(f) && !["isla", "oceano", "mares"].includes(tipo(f))) { // 6.0 · ríos, sierras y llanuras: solo se ven si se han preguntado
       const st = stateOf(f.id); if (!st) return;
       const dibuja = () => { const p2 = new Path2D((esLinea(f) ? pathLinea : path)(f));
         if (esLinea(f)) { x.strokeStyle = { ok: col.ok, meh: col.warn, bad: col.bad }[st]; x.lineWidth = lw(st === "ok" ? 7 : 6); x.lineCap = "round"; x.setLineDash(st === "ok" ? [] : st === "meh" ? [lw(2), lw(9)] : [lw(14), lw(8)]); x.stroke(p2); x.setLineDash([]); }

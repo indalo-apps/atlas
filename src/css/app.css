@@ -559,8 +559,9 @@ body.fisico .cm-lbl { display: none; }
 /* los puntos (picos, cabos, mares) se dibujan con su círculo; el trazado del lugar no se ve */
 .prov.fis.f-pico, .prov.fis.f-cabo, .prov.fis.f-mar { display: none; }
 /* Llanuras y macizos: textura, sin tapar las provincias de debajo */
-.prov.fis.f-llano { fill: url(#p-llano); stroke: var(--llano); stroke-width: 1; stroke-dasharray: 3 3; }
-.prov.fis.f-montana { fill: url(#p-montana); stroke: var(--relieve); stroke-width: 1; stroke-dasharray: 3 3; }
+/* el relleno va con una sola clase, para que lo tapen los de acierto, fallo y repaso (.prov.r-ok…) */
+.f-llano { fill: url(#p-llano); } .prov.fis.f-llano { stroke: var(--llano); stroke-width: 1; stroke-dasharray: 3 3; }
+.f-montana { fill: url(#p-montana); } .prov.fis.f-montana { stroke: var(--relieve); stroke-width: 1; stroke-dasharray: 3 3; }
 .prov.fis.f-llano.off, .prov.fis.f-montana.off { fill: transparent; opacity: .35; }
 /* Ríos (finos) y sierras (franja ancha): se distinguen por el grosor, no solo por el color */
 .prov.fis.f-rio, .prov.fis.f-sierra { fill: none !important; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -583,3 +584,15 @@ body.fisico .cm-lbl { display: none; }
 .simbolo.s-mar { stroke: var(--river); stroke-dasharray: 3 2; }
 body.fisico .prov.cm-dot { stroke-width: 1.4; }
 @media (max-width: 600px) { .prov.fis.f-sierra { stroke-width: 6px; } .linea-hit { stroke-width: 16px; } }
+
+/* ---------- 7.0 · Mundo · Océanos y mares ---------- */
+.esfera { fill: var(--sea); stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+body.mundo #map { background: var(--bg); }
+.prov.fis.f-estrecho { display: none; }
+/* océanos y mares: agua algo más clara que el fondo, con su borde a trazos; los estados (acierto, fallo…) son los de siempre */
+.f-oceano { fill: color-mix(in srgb, var(--sea) 82%, var(--panel)); }
+.f-mares { fill: color-mix(in srgb, var(--sea) 62%, var(--panel)); }
+.prov.fis.f-oceano, .prov.fis.f-mares { stroke: var(--river); stroke-width: 0.8px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; stroke-opacity: .55; }
+.prov.fis.f-oceano.off, .prov.fis.f-mares.off { fill: var(--sea); stroke-opacity: .2; }
+@media (hover: hover) { .prov.fis.f-oceano:not(.off):hover, .prov.fis.f-mares:not(.off):hover { fill: color-mix(in srgb, var(--accent) 22%, var(--sea)); } }
+.mapseg button[data-mapa="mu"] { grid-column: 1 / -1; }

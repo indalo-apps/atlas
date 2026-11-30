@@ -27,13 +27,13 @@ jobs:
         run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Servidor local
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
-      - name: Partidas en los 8 mapas
+      - name: Partidas en los 9 mapas
         run: python pruebas/partidas.py
       - name: Avisos de versión nueva
         run: python pruebas/actualizacion.py
       - name: El zoom se conserva al acertar
         run: python pruebas/zoom.py
-      - name: Ríos y relieve se pueden tocar
+      - name: Ríos y relieve, y océanos y mares, se pueden tocar
         run: python pruebas/fisico.py
   publicar:
     needs: probar

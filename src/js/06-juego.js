@@ -214,7 +214,7 @@ function pintarOpciones(opts) {
 }
 
 function hintRegion() {
-  if (FI) return FI_PISTA[S.cur]; // 6.0 · Ríos y relieve: una pista con palabras (por dónde pasa, dónde está)
+  if (FI) return M.capa.pista[S.cur]; // 6.0 · Ríos y relieve: una pista con palabras (por dónde pasa, dónde está)
   const ccaa = P[S.cur][3];
   const ids = ALL.filter(id => P[id][3] === ccaa);
   const geom = { type: "FeatureCollection", features: ids.map(id => featById[id]) };

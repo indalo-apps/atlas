@@ -5,12 +5,12 @@ try { window.ATLAS_YA_JUGABA = localStorage.length > 0; } catch (e) { window.ATL
 window.ATLAS_MAPA = (function () {
   try {
     var q = new URLSearchParams(location.search).get("mapa");
-    var Q = { europa: "eu", espana: "es", provincias: "es", comunidades: "ca", fisico: "fi", relieve: "fi", rios: "fi", america: "am", asia: "as", africa: "af", oceania: "oc" };
+    var Q = { europa: "eu", espana: "es", provincias: "es", comunidades: "ca", fisico: "fi", relieve: "fi", rios: "fi", mundo: "mu", oceanos: "mu", mares: "mu", america: "am", asia: "as", africa: "af", oceania: "oc" };
     if (Q[q]) localStorage.setItem("atlas:mapa", JSON.stringify(Q[q]));
     var m = JSON.parse(localStorage.getItem("atlas:mapa"));
-    return ["eu", "am", "as", "af", "oc", "ca", "fi"].indexOf(m) >= 0 ? m : "es";
+    return ["eu", "am", "as", "af", "oc", "ca", "fi", "mu"].indexOf(m) >= 0 ? m : "es";
   } catch (e) { return "es"; }
 })();
-window.ATLAS_DATOS = { es: "espana.js", ca: "espana.js", fi: ["espana.js", "fisico.js"], eu: "europa.js", am: "america.js", as: "asia.js", af: "africa.js", oc: "oceania.js" };
+window.ATLAS_DATOS = { es: "espana.js", ca: "espana.js", fi: ["espana.js", "fisico.js"], mu: "mundo.js", eu: "europa.js", am: "america.js", as: "asia.js", af: "africa.js", oc: "oceania.js" };
 // el mapa «Ríos y relieve» (6.0) usa el de España de fondo y, encima, sus propios datos
 [].concat(window.ATLAS_DATOS[window.ATLAS_MAPA]).forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); });

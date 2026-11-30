@@ -1,9 +1,9 @@
-# Prueba automática del Atlas: juega partidas en los 8 mapas y en todos los modos (aciertos, fallos, «Ver respuesta»),
+# Prueba automática del Atlas: juega partidas en los 9 mapas y en todos los modos (aciertos, fallos, «Ver respuesta»),
 # arranca cada zona en cada modo y abre Explorar en todos los países y provincias. Necesita Playwright y un servidor local:
 #   python3 -m http.server 8765   (en la carpeta de la app)   y luego   python3 pruebas/partidas.py   → «TOTAL ERRORES: 0»
 import asyncio, json, sys
 from playwright.async_api import async_playwright
-MAPAS=["provincias","comunidades","fisico","europa","america","asia","africa","oceania"]
+MAPAS=["provincias","comunidades","fisico","mundo","europa","america","asia","africa","oceania"]
 JS=r"""
 async () => {
   const out = {errores: [], partidas: {}, zonas: {}, explorar: 0, imgs: []};
