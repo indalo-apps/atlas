@@ -24,12 +24,7 @@ function pintarMiniMapa() {
 }
 
 // ---------- 5.1 · Sin pestañas: una sola lista de juegos, de fácil a difícil, y un botón grande para empezar ----------
-// El botón empieza el último juego que se usó (la primera vez, «Encuéntrala»); el Duelo no, porque pide los nombres
-const JUEGOS = ["find", "name", "cap", "gent", "flag", "shape", "time"];
-function juegoInicial() {
-  const g = store.get("atlas:juego");
-  return JUEGOS.includes(g) && !document.querySelector('.modes button[data-mode="' + g + '"]').hidden ? g : "find";
-}
+// El botón describe y abre el mismo modo que aparece seleccionado.
 const nombreJuego = m => { const b = $('.modes button[data-mode="' + m + '"]'); return b ? b.querySelector("b").textContent : ""; };
 function cuantas(m) {
   if (m === "time") return "60 segundos";
@@ -45,14 +40,15 @@ function renderCuantas() {
     if (m === "time") return; // «60 segundos» ya va en su descripción
     d.textContent = (d.dataset.base ? d.dataset.base + " · " : "") + cuantas(m);
   });
-  const g = juegoInicial();
-  $("#startTxt").textContent = nombreJuego(g) + " · " + ZN(S.region) + " · " + cuantas(g);
+  const g = S.mode;
+  $("#startBtn .sb-txt b").textContent = g === "explore" ? "Explorar el mapa" : "Empezar a jugar";
+  $("#startTxt").textContent = nombreJuego(g) + " · " + ZN(S.region) + " · " + (g === "explore" ? "Sin preguntas" : cuantas(g));
 }
 function empezarJuego(m) {
   const b = $('.modes button[data-mode="' + m + '"]');
   if (b) b.click();
 }
-$("#startBtn").addEventListener("click", () => empezarJuego(juegoInicial()));
+$("#startBtn").addEventListener("click", () => empezarJuego(S.mode));
 // 11 · El mapa de la portada se puede tocar: lleva a Explorar
 $("#miniMap").addEventListener("click", () => empezarJuego("explore"));
 

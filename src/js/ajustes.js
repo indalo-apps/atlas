@@ -2,6 +2,7 @@
 (function () {
   const VERSION = document.querySelector('meta[name="app-version"]').content;
   const NOVEDADES = [
+    ["7.3.1", ["🛠️ El botón principal muestra y abre el modo seleccionado."]],
     ["7.3", ["🗺️ Europa: el mapa ya no se corta por el sur ni por el este",
              "🏔️ Ríos y relieve: los picos son algo menores y ya no se pisan en Galicia"]],
     ["7.2", ["🎨 En el ordenador, el mapa se queda a la vista mientras bajas por los juegos",

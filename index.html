@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="7.3">
+<meta name="app-version" content="7.3.1">
 <title>Atlas</title>
 <meta name="author" content="Adela Moreno Vega y Carlos Moreno Otto">
 <meta name="copyright" content="© 2026 Adela Moreno Vega y Carlos Moreno Otto. Todos los derechos reservados.">
@@ -2614,7 +2614,6 @@ document.querySelectorAll(".modes button[data-mode]").forEach(b => b.addEventLis
   pressMode(b.dataset.mode);
   S.mode = b.dataset.mode; store.set("atlas:mode", S.mode);
   if (PRACTICA.includes(S.mode)) { ultimaPractica = S.mode; store.set(KP + "practica", S.mode); }
-  if (JUEGOS.includes(S.mode)) store.set("atlas:juego", S.mode); // lo que empezará el botón grande la próxima vez
   renderModeExtras(); newGame();
   // En el móvil, tocar un modo lo empieza (Duelo espera a que se pongan los nombres)
   if (S.mode === "duel") { $("#sheetPlay").textContent = "Empezar"; $("#restart2").hidden = true; }
@@ -2650,12 +2649,7 @@ function pintarMiniMapa() {
 }
 
 // ---------- 5.1 · Sin pestañas: una sola lista de juegos, de fácil a difícil, y un botón grande para empezar ----------
-// El botón empieza el último juego que se usó (la primera vez, «Encuéntrala»); el Duelo no, porque pide los nombres
-const JUEGOS = ["find", "name", "cap", "gent", "flag", "shape", "time"];
-function juegoInicial() {
-  const g = store.get("atlas:juego");
-  return JUEGOS.includes(g) && !document.querySelector('.modes button[data-mode="' + g + '"]').hidden ? g : "find";
-}
+// El botón describe y abre el mismo modo que aparece seleccionado.
 const nombreJuego = m => { const b = $('.modes button[data-mode="' + m + '"]'); return b ? b.querySelector("b").textContent : ""; };
 function cuantas(m) {
   if (m === "time") return "60 segundos";
@@ -2671,14 +2665,15 @@ function renderCuantas() {
     if (m === "time") return; // «60 segundos» ya va en su descripción
     d.textContent = (d.dataset.base ? d.dataset.base + " · " : "") + cuantas(m);
   });
-  const g = juegoInicial();
-  $("#startTxt").textContent = nombreJuego(g) + " · " + ZN(S.region) + " · " + cuantas(g);
+  const g = S.mode;
+  $("#startBtn .sb-txt b").textContent = g === "explore" ? "Explorar el mapa" : "Empezar a jugar";
+  $("#startTxt").textContent = nombreJuego(g) + " · " + ZN(S.region) + " · " + (g === "explore" ? "Sin preguntas" : cuantas(g));
 }
 function empezarJuego(m) {
   const b = $('.modes button[data-mode="' + m + '"]');
   if (b) b.click();
 }
-$("#startBtn").addEventListener("click", () => empezarJuego(juegoInicial()));
+$("#startBtn").addEventListener("click", () => empezarJuego(S.mode));
 // 11 · El mapa de la portada se puede tocar: lleva a Explorar
 $("#miniMap").addEventListener("click", () => empezarJuego("explore"));
 
@@ -3121,6 +3116,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.
 (function () {
   const VERSION = document.querySelector('meta[name="app-version"]').content;
   const NOVEDADES = [
+    ["7.3.1", ["🛠️ El botón principal muestra y abre el modo seleccionado."]],
     ["7.3", ["🗺️ Europa: el mapa ya no se corta por el sur ni por el este",
              "🏔️ Ríos y relieve: los picos son algo menores y ya no se pisan en Galicia"]],
     ["7.2", ["🎨 En el ordenador, el mapa se queda a la vista mientras bajas por los juegos",
