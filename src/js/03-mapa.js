@@ -218,7 +218,7 @@ function setCanaryLayout(below) {
   if (FI) {
     [cmDots, markers].forEach(g => g.attr("cx", f => dotXY(f)[0]).attr("cy", f => dotXY(f)[1]));
     cmLbl.attr("y", f => dotXY(f)[1]);
-    const R = HOME[2] * 0.0135;
+    const R = HOME[2] * 0.0098;
     simbolos.attr("transform", f => "translate(" + dotXY(f) + ")")
       .attr("d", f => tipo(f) === "pico" ? `M0,${-R}L${R * 0.87},${R * 0.5}L${-R * 0.87},${R * 0.5}Z` : `M${-R * 0.8},0a${R * 0.8},${R * 0.8} 0 1,0 ${R * 1.6},0a${R * 0.8},${R * 0.8} 0 1,0 ${-R * 1.6},0`);
   }
