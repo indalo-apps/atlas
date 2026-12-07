@@ -2,6 +2,10 @@
 (function () {
   const VERSION = document.querySelector('meta[name="app-version"]').content;
   const NOVEDADES = [
+    ["7.1", ["🎨 Revisión de diseño: los avisos de acierto, pista y error se leen mejor",
+             "🔘 Botones con tres papeles: principal, secundario y «Empezar de nuevo» solo en texto",
+             "🔤 Letra más ordenada (menos tamaños) y etiquetas pequeñas más legibles",
+             "🚩 Banderas más grandes"]],
     ["7.0", ["🌊 ¡Nuevo mapa: Mundo · Océanos y mares! 5 océanos, 44 mares, golfos y bahías y 11 estrechos y canales (Gibraltar, Bósforo, Suez, Panamá…)",
              "👆 Encuéntralo, Contrarreloj y Duelo tocando en el mapamundi; tras dos fallos, una pista («baña Cuba, Venezuela y Colombia»)",
              "🗂️ Zonas por océanos: Atlántico, Mediterráneo, Negro y Caspio, Índico, Pacífico, Ártico y Antártico, y estrechos",
