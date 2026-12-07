@@ -2,6 +2,12 @@
 (function () {
   const VERSION = document.querySelector('meta[name="app-version"]').content;
   const NOVEDADES = [
+    ["7.2", ["🎨 En el ordenador, el mapa se queda a la vista mientras bajas por los juegos",
+             "🎨 Barra de arriba del móvil más ordenada y marcador más legible",
+             "🎨 Ríos y relieve: sierras y picos se leen mejor",
+             "🎨 Océanos y mares: lámina limpia y límites más suaves",
+             "🛠️ El selector Provincias · Comunidades · Ríos y relieve ya no se sale de su casilla",
+             "🖼️ Nueva imagen al compartir el enlace"]],
     ["7.1", ["🎨 Revisión de diseño: los avisos de acierto, pista y error se leen mejor",
              "🔘 Botones con tres papeles: principal, secundario y «Empezar de nuevo» solo en texto",
              "🔤 Letra más ordenada (menos tamaños) y etiquetas pequeñas más legibles",

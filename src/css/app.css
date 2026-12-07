@@ -627,3 +627,48 @@ body.mundo #map { background: var(--bg); }
 }
 /* Móvil: el cómo-se-juega ocupa menos */
 @media (max-width: 860px), (max-height: 520px) { .howto { font-size: 0.8125rem; padding: 6px 9px; margin-top: 2px; } }
+
+/* ---------- 7.2 · Segunda revisión de diseño gráfico ---------- */
+/* Una sola familia para las etiquetas pequeñas: se quita la tipografía mono del sistema */
+:root { --f-mono: var(--f-body); }
+.scale, .chip { letter-spacing: 0.1em; }
+.zoomctl button, .iconbtn { font: 700 1.25rem/1 var(--f-body); }
+/* Escritorio: el mapa se queda a la vista mientras se baja por la columna de juegos */
+@media (min-width: 861px) and (min-height: 700px) {
+  body:not(.tablet) .app > .mapwrap { position: sticky; top: 20px; align-self: start; }
+}
+/* Escritorio: el aviso de instalar habla del iPad; solo se enseña en pantallas táctiles (en Ajustes sigue la ayuda) */
+@media (hover: hover) and (pointer: fine) { #setcard .ik-banner.ik-inline { display: none; } }
+/* Selector de tres (Provincias · Comunidades · Ríos y relieve): nada se sale de su casilla */
+.mapseg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mapseg button { min-width: 0; padding: 0 4px; gap: 4px; font-size: 0.95rem; text-wrap: balance; }
+.mapseg button svg { width: 15px; height: 15px; flex: none; }
+.mapseg button[data-mapa="mu"] { font-size: 1rem; }
+/* Ríos y relieve: sierras más oscuras y finas; los picos, con el triángulo relleno para leerse sobre la textura */
+.prov.fis.f-sierra { stroke: color-mix(in srgb, var(--relieve) 78%, var(--ink)); stroke-width: 6px; stroke-opacity: .6; }
+@media (max-width: 600px) { .prov.fis.f-sierra { stroke-width: 5px; } }
+.simbolo { stroke-width: 1.4px; fill: color-mix(in srgb, var(--land) 85%, transparent); }
+.simbolo.s-mar { fill: none; }
+.pat-llano { opacity: .8; }
+/* Océanos y mares: la lámina es blanca y el globo azul, sin bandas de otro tono; los límites de los mares, más tenues */
+body.mundo .mapwrap { background: var(--panel); }
+body.mundo #map { background: transparent; }
+.prov.fis.f-oceano, .prov.fis.f-mares { stroke-opacity: .3; stroke-width: 0.7px; }
+body.mundo .brand small, body.mundo .scale { color: var(--muted); }
+/* Móvil: la barra de arriba reparte mejor el sitio y el marcador se lee de un vistazo */
+@media (max-width: 599px) and (min-height: 521px) {
+  .tb-mode { flex: 0 1 auto; font: 700 0.75rem/1.1 var(--f-body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); padding: 0 2px; }
+  .tb-zone { flex: 1 1 0; }
+  .tb-home { padding: 0 10px; gap: 5px; }
+  .stat b { font-size: 1.2rem; }
+  .stat span { font-size: 0.75rem; }
+}
+@media (max-width: 380px) { .tb-mode { display: none; } .tb-zone { flex: 1 1 0; } }
+/* El selector de tres cabe con aire: letra y marca algo menores; en móvil, «Inicio» pasa a ser solo la casa (su nombre accesible no cambia) */
+.mapsub { gap: 6px !important; }
+.mapsub button { font-size: 0.9rem; padding: 0 2px; }
+.mapsub button svg { width: 13px; height: 13px; }
+@media (max-width: 430px) and (min-height: 521px) {
+  .tb-home { width: 44px; padding: 0; justify-content: center; }
+  .tb-home span { display: none; }
+}
