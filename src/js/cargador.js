@@ -13,4 +13,4 @@ window.ATLAS_MAPA = (function () {
 })();
 window.ATLAS_DATOS = { es: "espana.js", ca: "espana.js", fi: ["espana.js", "fisico.js"], mu: "mundo.js", eu: "europa.js", am: "america.js", as: "asia.js", af: "africa.js", oc: "oceania.js" };
 // el mapa «Ríos y relieve» (6.0) usa el de España de fondo y, encima, sus propios datos
-[].concat(window.ATLAS_DATOS[window.ATLAS_MAPA]).forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); });
+[].concat(window.ATLAS_DATOS[window.ATLAS_MAPA]).forEach(function (f) { document.write('<script src="datos/' + f + '"><\/script>'); });

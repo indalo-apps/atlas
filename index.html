@@ -9,15 +9,15 @@
 <meta name="theme-color" content="#eaf0f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e161b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
-<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="iconos/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="iconos/icon-192.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="iconos/icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="iconos/icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="iconos/apple-touch-icon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="7.3.1">
+<meta name="app-version" content="7.4">
 <title>Atlas</title>
 <meta name="author" content="Adela Moreno Vega y Carlos Moreno Otto">
 <meta name="copyright" content="© 2026 Adela Moreno Vega y Carlos Moreno Otto. Todos los derechos reservados.">
@@ -26,11 +26,11 @@
 <meta property="og:title" content="Atlas · España y el mundo">
 <meta property="og:description" content="Aprende las provincias de España y los países del mundo, por continentes, con sus capitales y banderas y comunidades jugando con el mapa.">
 <meta property="og:url" content="https://indalo-apps.github.io/atlas/">
-<meta property="og:image" content="https://indalo-apps.github.io/atlas/og.png">
+<meta property="og:image" content="https://indalo-apps.github.io/atlas/iconos/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="fuentes/fonts.css">
 <style>
 /* Layout: en escritorio, lámina de atlas a la izquierda y panel a la derecha.
    En móvil, pantalla fija de app: pregunta arriba, mapa a todo lo que quede, barra inferior; ajustes y resultados en paneles que suben desde abajo.
@@ -320,8 +320,6 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.875r
   filter: drop-shadow(0 6px 10px var(--shadow)); }
 .shapebox p { margin: 0; color: var(--muted); font-weight: 700; font-size: 0.875rem; text-align: center; }
 /* 3.7 · Mapa España / Europa */
-.mapsub { grid-template-columns: repeat(3, 1fr) !important; margin-top: 6px; }
-.mapsub[hidden] { display: none !important; }
 .mapseg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
 .mapseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1.5px solid transparent;
   border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; font: 600 1rem/1 var(--f-display); }
@@ -569,7 +567,13 @@ body.tablet .keyhelp .kh-mouse { display: none; } body.tablet .keyhelp .kh-touch
 .startbtn:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
 .modes button .dif { grid-column: 2; font-style: normal; font-size: 0.875rem; font-weight: 700; color: var(--muted); }
 .modes.lista button svg { grid-row: span 3; }
-#juegosTit { margin-top: 4px; }
+.grupojuegos { margin-top: 6px; }
+/* 7.4 · Elegir el mapa en dos grupos con título: España y El mundo */
+.mapgrp { margin-top: 8px; }
+.mapseg button { font-size: 0.9rem; padding: 0 2px; }
+.mapseg button svg { width: 13px; height: 13px; }
+.mapgrp + .mapseg { margin-top: -4px; }
+.homebar .mapgrp:first-child { margin-top: 0; }
 button.minimap { border: 0; padding: 0; width: 100%; cursor: pointer; font: inherit; color: var(--ink); }
 button.minimap:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
 .mm-chip { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px;
@@ -631,7 +635,6 @@ body.mundo #map { background: var(--bg); }
 .prov.fis.f-oceano, .prov.fis.f-mares { stroke: var(--river); stroke-width: 0.8px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; stroke-opacity: .55; }
 .prov.fis.f-oceano.off, .prov.fis.f-mares.off { fill: var(--sea); stroke-opacity: .2; }
 @media (hover: hover) { .prov.fis.f-oceano:not(.off):hover, .prov.fis.f-mares:not(.off):hover { fill: color-mix(in srgb, var(--accent) 22%, var(--sea)); } }
-.mapseg button[data-mapa="mu"] { grid-column: 1 / -1; }
 
 /* ---------- 7.1 · Revisión de diseño gráfico ---------- */
 /* Tintas de estado con contraste AA como texto (el ámbar y el verde de antes quedaban en 3,1:1 y 4,3:1) */
@@ -679,7 +682,6 @@ body.mundo #map { background: var(--bg); }
 .mapseg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mapseg button { min-width: 0; padding: 0 4px; gap: 4px; font-size: 0.95rem; text-wrap: balance; }
 .mapseg button svg { width: 15px; height: 15px; flex: none; }
-.mapseg button[data-mapa="mu"] { font-size: 1rem; }
 /* Ríos y relieve: sierras más oscuras y finas; los picos, con el triángulo relleno para leerse sobre la textura */
 .prov.fis.f-sierra { stroke: color-mix(in srgb, var(--relieve) 78%, var(--ink)); stroke-width: 6px; stroke-opacity: .6; }
 @media (max-width: 600px) { .prov.fis.f-sierra { stroke-width: 5px; } }
@@ -701,9 +703,6 @@ body.mundo .brand small, body.mundo .scale { color: var(--muted); }
 }
 @media (max-width: 380px) { .tb-mode { display: none; } .tb-zone { flex: 1 1 0; } }
 /* El selector de tres cabe con aire: letra y marca algo menores; en móvil, «Inicio» pasa a ser solo la casa (su nombre accesible no cambia) */
-.mapsub { gap: 6px !important; }
-.mapsub button { font-size: 0.9rem; padding: 0 2px; }
-.mapsub button svg { width: 13px; height: 13px; }
 @media (max-width: 430px) and (min-height: 521px) {
   .tb-home { width: 44px; padding: 0; justify-content: center; }
   .tb-home span { display: none; }
@@ -843,7 +842,7 @@ const IK = (function(){
   function abrirInstalar(){
     if (instalada()){ abrir(`<h2>Ya está instalada</h2><p>✓ Ya la estás usando como app instalada. Ábrela siempre desde su icono.</p><div class="ik-nav"><button class="ik-btn" data-ik="cerrar">Entendido</button></div>`, "Instalar"); return; }
     if (deferred && !IS_IOS && !IN_APP){ instalarYa(); return; }
-    abrir(`<div class="ik-head"><img src="icon-192.png" alt=""><div><h2>Instalar la app</h2><span class="ik-muted">Gratis, sin tienda y sin registrarse</span></div></div>
+    abrir(`<div class="ik-head"><img src="iconos/icon-192.png" alt=""><div><h2>Instalar la app</h2><span class="ik-muted">Gratis, sin tienda y sin registrarse</span></div></div>
       ${pasos()}
       <p class="ik-muted">Una vez instalada se abre a pantalla completa, funciona sin conexión y se actualiza sola.</p>
       <div class="ik-nav">${deferred ? '<button class="ik-btn" data-ik="ya">Instalar ahora</button>' : '<button class="ik-btn" data-ik="cerrar">Entendido</button>'}</div>`, "Instalar en el móvil");
@@ -858,7 +857,7 @@ const IK = (function(){
     if (viejo) return;
     const b = document.createElement("div");
     b.id = "ik-banner"; b.className = "ik-banner"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Instalar la app");
-    b.innerHTML = `<img src="icon-192.png" alt=""><div><b>📲 Instálala en tu ${IS_IPAD ? "iPad" : "móvil"}</b>Tenla en la pantalla de inicio, como una app.</div>
+    b.innerHTML = `<img src="iconos/icon-192.png" alt=""><div><b>📲 Instálala en tu ${IS_IPAD ? "iPad" : "móvil"}</b>Tenla en la pantalla de inicio, como una app.</div>
       <button class="ik-btn" data-b="ver">${deferred && !IS_IOS ? "Instalar" : "Ver cómo"}</button><button class="ik-bx" data-b="x" aria-label="No mostrar más">×</button>`;
     b.addEventListener("click", ev => {
       const t = ev.target.closest("[data-b]"); if (!t) return;
@@ -968,19 +967,20 @@ const IK = (function(){
         <span class="sb-txt"><b>Empezar a jugar</b><span id="startTxt"></span></span>
       </button>
       <div class="homebar">
-      <div class="mapseg" role="group" aria-label="Mapa">
-        <button type="button" data-mapa="es" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>España</button>
+      <p class="eyebrow mapgrp" id="mapEsTit">España</p>
+      <div class="mapseg" role="group" aria-labelledby="mapEsTit">
+        <button type="button" data-mapa="es" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Provincias</button>
+        <button type="button" data-mapa="ca" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Comunidades</button>
+        <button type="button" data-mapa="fi" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ríos y relieve</button>
+      </div>
+      <p class="eyebrow mapgrp" id="mapMundoTit">El mundo</p>
+      <div class="mapseg" role="group" aria-labelledby="mapMundoTit">
         <button type="button" data-mapa="eu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Europa</button>
         <button type="button" data-mapa="am" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>América</button>
         <button type="button" data-mapa="as" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Asia</button>
         <button type="button" data-mapa="af" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>África</button>
         <button type="button" data-mapa="oc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Oceanía</button>
-        <button type="button" data-mapa="mu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Mundo · Océanos y mares</button>
-      </div>
-      <div class="mapseg mapsub" role="group" aria-label="España: provincias, comunidades o ríos y relieve" hidden>
-        <button type="button" data-sub="es" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Provincias</button>
-        <button type="button" data-sub="ca" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Comunidades</button>
-        <button type="button" data-sub="fi" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ríos y relieve</button>
+        <button type="button" data-mapa="mu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Océanos y mares</button>
       </div>
       <button type="button" class="zonebtn" id="zoneBtn" aria-haspopup="dialog">
         <svg class="zb-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>
@@ -994,16 +994,22 @@ const IK = (function(){
       </button>
       <button type="button" class="linkbtn" id="restartLink" hidden>Empezar de nuevo</button>
       <button type="button" class="minimap" id="miniMap"></button>
-      <p class="eyebrow" id="juegosTit">Juegos</p>
-      <div class="modes lista" role="group" aria-labelledby="juegosTit">
+      <p class="eyebrow grupojuegos" id="aprenderTit">Aprender</p>
+      <div class="modes lista" role="group" aria-labelledby="aprenderTit">
         <button id="m-explore" data-mode="explore" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.2 15.2L20.5 20.5"/></svg><b>Explorar</b><span>Sin preguntas</span></button>
         <button id="m-due" class="duecard" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15l2.3 2.3 4.7-4.6"/></svg><b>Repaso del día</b><span id="dueTxt">Nada pendiente hoy</span></button>
+      </div>
+      <p class="eyebrow grupojuegos" id="practicarTit">Practicar</p>
+      <div class="modes lista" role="group" aria-labelledby="practicarTit">
         <button id="m-find" data-mode="find" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5"/></svg><b>Encuéntrala</b><span>Toca la provincia</span><i class="dif">●○○ Fácil</i></button>
         <button id="m-name" data-mode="name" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4.2"/><path d="M12 17.3v.2"/></svg><b>¿Cuál es?</b><span>Elige el nombre</span><i class="dif">●○○ Fácil</i></button>
         <button id="m-cap" data-mode="cap" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6-4.5-4.2 6.1-.8z"/></svg><b>Capitales</b><span>Busca la capital</span><i class="dif">●●○ Media</i></button>
         <button id="m-gent" data-mode="gent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19.5c.6-3 2.7-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.8" cy="9.3" r="2.3"/><path d="M15.8 14.8c2.4-.2 4.2 1.3 4.7 4"/></svg><b>Gentilicios</b><span>Por el gentilicio</span><i class="dif">●●○ Media</i></button>
         <button id="m-flag" data-mode="flag" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2 6 2 10 0s4 0 4 0v9s-1.5-1.5-4 0-6-2-10 0"/></svg><b>Banderas</b><span>¿De qué país es?</span><i class="dif">●●○ Media</i></button>
         <button id="m-shape" data-mode="shape" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8l3.8-3.5 3.4 2 3.8-1.4 2.8 3.7-1.4 3.7 1.9 3.4-4.2 2.9-3.3-1-3.8 1.9-2.8-3.3.5-3.8z"/></svg><b>Siluetas</b><span>Reconoce la forma</span><i class="dif">●●● Difícil</i></button>
+      </div>
+      <p class="eyebrow grupojuegos" id="retosTit">Retos</p>
+      <div class="modes lista" role="group" aria-labelledby="retosTit">
         <button id="m-time" data-mode="time" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M9.5 3h5M12 3v3.5M18 7.5l1.5-1.5"/></svg><b>Contrarreloj</b><span><span class="num">60</span> segundos</span><i class="dif">●●● Difícil</i></button>
         <button id="m-duel" data-mode="duel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5l8 8M19.5 4.5l-8 8"/><path d="M7 17l-3 3M17 17l3 3M5 14.5l4.5 4.5M19 14.5L14.5 19"/></svg><b>Duelo</b><span>Dos jugadores</span><i class="dif"></i></button>
       </div>
@@ -1026,10 +1032,6 @@ const IK = (function(){
           <input type="checkbox" id="capOnly" checked>
           <span>Solo capitales con nombre distinto<small id="capOnlyTxt">Oviedo, Santander, Bilbao, San Sebastián, Vitoria-Gasteiz, Pamplona, Logroño y Palma</small></span>
         </label>
-      </div>
-      <div class="row mobile-only" hidden>
-        <button class="btn ghost" id="restart2">Empezar de nuevo</button>
-        <button class="btn primary wide" id="sheetPlay">Jugar</button>
       </div>
       <div class="menufoot">
         <button class="soundbtn" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span id="soundTxt">Sonido</span></button>
@@ -1135,9 +1137,9 @@ const IK = (function(){
 
 <div class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></div>
 
-<script src="d3-parcial.js"></script>
-<script src="topojson.min.js"></script>
-<script src="d3-composite-projections.min.js"></script>
+<script src="lib/d3-parcial.js"></script>
+<script src="lib/topojson.min.js"></script>
+<script src="lib/d3-composite-projections.min.js"></script>
 <script>
 // 5.0 · Cargador: decide el mapa y descarga SOLO sus datos (antes se cargaban los siete, unos 700 KB, en cada arranque).
 // Va antes del juego y usa document.write para que los datos estén listos cuando el juego empiece, sin esperas.
@@ -1154,7 +1156,7 @@ window.ATLAS_MAPA = (function () {
 })();
 window.ATLAS_DATOS = { es: "espana.js", ca: "espana.js", fi: ["espana.js", "fisico.js"], mu: "mundo.js", eu: "europa.js", am: "america.js", as: "asia.js", af: "africa.js", oc: "oceania.js" };
 // el mapa «Ríos y relieve» (6.0) usa el de España de fondo y, encima, sus propios datos
-[].concat(window.ATLAS_DATOS[window.ATLAS_MAPA]).forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); });
+[].concat(window.ATLAS_DATOS[window.ATLAS_MAPA]).forEach(function (f) { document.write('<script src="datos/' + f + '"><\/script>'); });
 </script>
 <script>
 // 5.0 · El mapa elegido lo decide el cargador de la página (src/js/cargador.js), que solo descarga sus datos
@@ -1252,53 +1254,58 @@ const PAL_COM = { uno: "comunidad", unos: "comunidades", Uno: "Comunidad", art: 
 const PAL_FIS = { uno: "lugar", unos: "lugares", Uno: "Lugar", art: "el", busca: "Encuéntralo", toca: "Toca el río, la sierra o el cabo" };
 const PAL_MAR = { uno: "lugar", unos: "lugares", Uno: "Lugar", art: "el", busca: "Encuéntralo", toca: "Toca el océano, el mar o el estrecho" };
 const PAL_PAIS = { uno: "país", unos: "países", Uno: "País", art: "el", busca: "Encuéntralo", toca: "Toca el país" };
-const CONTINENTES = {
-  am: () => ({ topo: AM_TOPO, P: AM_P, cap: AM_CAPXY, cont: "América", sub: "países, del Norte, Centro, Caribe y Sur", rot: [82, -18],
-    dots: ["AG", "BB", "DM", "GD", "KN", "LC", "VC", "TT"], extra: { zona: "Habla hispana", info: " · Se habla español", voz: " Se habla español." },
-    paises: [["Groenlandia (Dinamarca)", [-41, 74], 0.8], ["Guayana Francesa", [-53.2, 3.9], 0.42], ["Puerto Rico (EE. UU.)", [-66.4, 18.95], 0.42], ["Islas Malvinas", [-59.3, -50.9], 0.42]],
-    capIgual: ["MX", "GT", "PA"], capTxt: "Sin México, Guatemala y Panamá, cuya capital lleva el nombre del país" }),
-  as: () => ({ topo: AS_TOPO, P: AS_P, cap: AS_CAPXY, cont: "Asia", sub: "países, de Turquía a Japón", rot: [-88, -28],
-    dots: ["MV", "BH", "SG"], paises: [["Rusia", [92, 56.5], 0.9], ["Taiwán", [121, 23.7], 0.45], ["Egipto", [29.5, 27], 0.6], ["Chipre", [33.2, 35.1], 0.4]],
-    capIgual: ["KW", "SG"], capTxt: "Sin Kuwait y Singapur, que se llaman como su país", sinCap: ["IL", "PS"] }),
-  af: () => ({ topo: AF_TOPO, P: AF_P, cap: AF_CAPXY, cont: "África", sub: "países, del Mediterráneo al cabo de Buena Esperanza", rot: [-18, -2],
-    dots: ["CV", "ST", "SC", "KM", "MU"], paises: [["Sáhara Occidental", [-12.8, 24.6], 0.5], ["Islas Canarias (España)", [-15.6, 29.2], 0.42], ["Arabia Saudí", [45, 23], 0.6], ["España", [-4, 38.2], 0.5]],
-    capIgual: ["DJ", "TN"], capTxt: "Sin Yibuti y Túnez, cuya capital se llama como el país" }),
-  oc: () => ({ topo: OC_TOPO, P: OC_P, cap: OC_CAPXY, cont: "Oceanía", sub: "países, de Australia a las islas del Pacífico", rot: [-162, 14],
-    dots: ["KI", "MH", "FM", "NR", "PW", "WS", "TO", "TV"], paises: [["Indonesia", [117, -1.5], 0.7], ["Filipinas", [122.5, 12], 0.55], ["Nueva Caledonia (Francia)", [165.5, -22.2], 0.4]],
-    capIgual: [], capTxt: "En Oceanía ninguna capital se llama como su país" }),
-};
-const FICHAS = Object.assign({
-  es: () => ({ espana: true, topo: TOPO_ES, P: P_ES, cap: CAPXY_ES, vecinos: VECINOS_ES, rios: RIOS_ES, pal: PAL_PROV, cont: "España", toda: "Toda España",
+// Las fichas de cada mapa están en src/js/fichas/ (una por mapa); aquí solo se declara dónde se guardan
+const FICHAS = {};
+// Ficha del mapa «Provincias de España»: lo propio de este mapa (sus datos, en datos/espana.js).
+FICHAS.es = () => ({ espana: true, topo: TOPO_ES, P: P_ES, cap: CAPXY_ES, vecinos: VECINOS_ES, rios: RIOS_ES, pal: PAL_PROV, cont: "España", toda: "Toda España",
     dots: ["51", "52"], noShape: [], can: ["35", "38"], islasCentro: "07", kp: "atlas:", archivo: "atlas-provincias.png",
-    brand: 'Atlas · Provincias<small><span class="num">50</span> provincias y <span class="num">2</span> ciudades autónomas</small>' }),
-  ca: () => ({ espana: true, topo: { type: "Topology", bbox: TOPO_ES.bbox, transform: TOPO_ES.transform, arcs: TOPO_ES.arcs,
+    brand: 'Atlas · Provincias<small><span class="num">50</span> provincias y <span class="num">2</span> ciudades autónomas</small>' });
+// Ficha del mapa «Comunidades autónomas de España»: lo propio de este mapa (sus datos, en datos/espana.js).
+FICHAS.ca = () => ({ espana: true, topo: { type: "Topology", bbox: TOPO_ES.bbox, transform: TOPO_ES.transform, arcs: TOPO_ES.arcs,
       objects: { provinces: TOPO_ES.objects.autonomous_regions, autonomous_regions: TOPO_ES.objects.autonomous_regions } },
     P: P_CA, cap: CAPXY_CA, vecinos: VECINOS_ES, rios: RIOS_ES, pal: PAL_COM, cont: "España", toda: "Toda España",
     dots: ["18", "19"], noShape: [], can: ["05"], islasCentro: "04", kp: "atlas:ca:", archivo: "atlas-comunidades.png",
     capIgual: ["13", "14", "18", "19"], capTxt: "Sin Madrid, Murcia, Ceuta y Melilla, cuya capital se llama como la comunidad",
-    brand: 'Atlas · Comunidades<small><span class="num">17</span> comunidades y <span class="num">2</span> ciudades autónomas</small>' }),
-  // 6.0 · Ríos y relieve: el mapa de España de fondo y, encima, ríos, montañas, picos, costas e islas (fisico.js)
-  fi: () => ({ espana: true, fisico: true, capa: { geo: FI_GEO, ancla: FI_ANCLA, pista: FI_PISTA }, topo: TOPO_ES, P: FI_P, cap: {}, vecinos: VECINOS_ES, pal: PAL_FIS, cont: "España", toda: "Todo el mapa",
+    brand: 'Atlas · Comunidades<small><span class="num">17</span> comunidades y <span class="num">2</span> ciudades autónomas</small>' });
+// Ficha del mapa «Ríos y relieve de España (6.0)»: lo propio de este mapa (sus datos, en datos/espana.js y datos/fisico.js).
+FICHAS.fi = () => ({ espana: true, fisico: true, capa: { geo: FI_GEO, ancla: FI_ANCLA, pista: FI_PISTA }, topo: TOPO_ES, P: FI_P, cap: {}, vecinos: VECINOS_ES, pal: PAL_FIS, cont: "España", toda: "Todo el mapa",
     dots: FI_GEO.features.filter(f => f.geometry.type === "Point").map(f => f.id), noShape: [], kp: "atlas:fi:", archivo: "atlas-rios-y-relieve.png",
     can: ["i-tenerife", "i-grancanaria", "i-lanzarote", "i-fuerteventura", "i-palma", "i-gomera", "i-hierro", "p-teide", "p-roque"],
-    brand: 'Atlas · Ríos y relieve<small><span class="num">' + Object.keys(FI_P).length + '</span> ríos, montañas, picos, costas e islas</small>' }),
-  // 7.0 · Mundo · Océanos y mares: los países de fondo y, debajo de ellos, los océanos, mares y golfos; los estrechos, con punto (mundo.js)
-  mu: () => ({ fisico: true, mundo: true, capa: { geo: MU_GEO, ancla: MU_ANCLA, pista: MU_PISTA, debajo: true }, topo: MU_TOPO, P: MU_P, cap: {}, pal: PAL_MAR,
-    cont: "Mundo", toda: "Todo el mundo", paises: [], dots: MU_GEO.features.filter(f => f.geometry.type === "Point").map(f => f.id), noShape: [], kp: "atlas:mu:",
-    archivo: "atlas-oceanos-y-mares.png",
-    brand: 'Atlas · Océanos y mares<small><span class="num">' + Object.keys(MU_P).length + '</span> océanos, mares, golfos, estrechos y canales</small>' }),
-  eu: () => ({ topo: EU_TOPO, P: EU_P, cap: EU_CAPXY, pal: PAL_PAIS, cont: "Europa", dots: ["AD", "MC", "SM", "VA", "LI", "MT", "LU"], conRusia: true,
+    brand: 'Atlas · Ríos y relieve<small><span class="num">' + Object.keys(FI_P).length + '</span> ríos, montañas, picos, costas e islas</small>' });
+// Ficha del mapa «Europa»: lo propio de este mapa (sus datos, en datos/europa.js).
+FICHAS.eu = () => ({ topo: EU_TOPO, P: EU_P, cap: EU_CAPXY, pal: PAL_PAIS, cont: "Europa", dots: ["AD", "MC", "SM", "VA", "LI", "MT", "LU"], conRusia: true,
     extra: { zona: "Unión Europea", info: " · Unión Europea", voz: " De la Unión Europea." },
     capTxt: "Sin Andorra, Mónaco, San Marino, el Vaticano y Luxemburgo, que se llaman como su país",
-    brand: 'Atlas de Europa<small><span class="num">45</span> países · también las provincias de España</small>' }),
-}, CONTINENTES);
+    brand: 'Atlas de Europa<small><span class="num">45</span> países · también las provincias de España</small>' });
+// Ficha del mapa «América»: lo propio de este mapa (sus datos, en datos/america.js).
+FICHAS.am = () => ({ continente: true, topo: AM_TOPO, P: AM_P, cap: AM_CAPXY, cont: "América", sub: "países, del Norte, Centro, Caribe y Sur", rot: [82, -18],
+    dots: ["AG", "BB", "DM", "GD", "KN", "LC", "VC", "TT"], extra: { zona: "Habla hispana", info: " · Se habla español", voz: " Se habla español." },
+    paises: [["Groenlandia (Dinamarca)", [-41, 74], 0.8], ["Guayana Francesa", [-53.2, 3.9], 0.42], ["Puerto Rico (EE. UU.)", [-66.4, 18.95], 0.42], ["Islas Malvinas", [-59.3, -50.9], 0.42]],
+    capIgual: ["MX", "GT", "PA"], capTxt: "Sin México, Guatemala y Panamá, cuya capital lleva el nombre del país" });
+// Ficha del mapa «Asia»: lo propio de este mapa (sus datos, en datos/asia.js).
+FICHAS.as = () => ({ continente: true, topo: AS_TOPO, P: AS_P, cap: AS_CAPXY, cont: "Asia", sub: "países, de Turquía a Japón", rot: [-88, -28],
+    dots: ["MV", "BH", "SG"], paises: [["Rusia", [92, 56.5], 0.9], ["Taiwán", [121, 23.7], 0.45], ["Egipto", [29.5, 27], 0.6], ["Chipre", [33.2, 35.1], 0.4]],
+    capIgual: ["KW", "SG"], capTxt: "Sin Kuwait y Singapur, que se llaman como su país", sinCap: ["IL", "PS"] });
+// Ficha del mapa «África»: lo propio de este mapa (sus datos, en datos/africa.js).
+FICHAS.af = () => ({ continente: true, topo: AF_TOPO, P: AF_P, cap: AF_CAPXY, cont: "África", sub: "países, del Mediterráneo al cabo de Buena Esperanza", rot: [-18, -2],
+    dots: ["CV", "ST", "SC", "KM", "MU"], paises: [["Sáhara Occidental", [-12.8, 24.6], 0.5], ["Islas Canarias (España)", [-15.6, 29.2], 0.42], ["Arabia Saudí", [45, 23], 0.6], ["España", [-4, 38.2], 0.5]],
+    capIgual: ["DJ", "TN"], capTxt: "Sin Yibuti y Túnez, cuya capital se llama como el país" });
+// Ficha del mapa «Oceanía»: lo propio de este mapa (sus datos, en datos/oceania.js).
+FICHAS.oc = () => ({ continente: true, topo: OC_TOPO, P: OC_P, cap: OC_CAPXY, cont: "Oceanía", sub: "países, de Australia a las islas del Pacífico", rot: [-162, 14],
+    dots: ["KI", "MH", "FM", "NR", "PW", "WS", "TO", "TV"], paises: [["Indonesia", [117, -1.5], 0.7], ["Filipinas", [122.5, 12], 0.55], ["Nueva Caledonia (Francia)", [165.5, -22.2], 0.4]],
+    capIgual: [], capTxt: "En Oceanía ninguna capital se llama como su país" });
+// Ficha del mapa «Mundo · Océanos y mares (7.0)»: lo propio de este mapa (sus datos, en datos/mundo.js).
+FICHAS.mu = () => ({ fisico: true, mundo: true, capa: { geo: MU_GEO, ancla: MU_ANCLA, pista: MU_PISTA, debajo: true }, topo: MU_TOPO, P: MU_P, cap: {}, pal: PAL_MAR,
+    cont: "Mundo", toda: "Todo el mundo", paises: [], dots: MU_GEO.features.filter(f => f.geometry.type === "Point").map(f => f.id), noShape: [], kp: "atlas:mu:",
+    archivo: "atlas-oceanos-y-mares.png",
+    brand: 'Atlas · Océanos y mares<small><span class="num">' + Object.keys(MU_P).length + '</span> océanos, mares, golfos, estrechos y canales</small>' });
+// La ficha del mapa elegido (M) y lo que se saca de ella; después, banderas, gentilicios y zonas
 const M = (() => { // la ficha del mapa elegido, con lo que falte rellenado
-  const f = FICHAS[MAPA](), conti = !!CONTINENTES[MAPA];
+  const f = FICHAS[MAPA](), conti = !!f.continente;
   f.pal = f.pal || PAL_PAIS; f.toda = f.toda || "Toda " + f.cont; f.kp = f.kp || "atlas:" + MAPA + ":";
   f.noShape = f.noShape || (f.conRusia ? f.dots.concat("RU") : f.dots.slice()); f.can = f.can || [];
   f.archivo = f.archivo || "atlas-" + f.cont.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") + ".png";
   if (conti) f.brand = 'Atlas de ' + f.cont + '<small><span class="num">' + Object.keys(f.P).length + '</span> ' + f.sub + '</small>';
-  f.continente = conti;
   return f;
 })();
 // Atajos que usa el resto del código: EU = mapa de países; EUR = Europa; AM = un continente nuevo (CF, su ficha); CA = comunidades
@@ -2616,8 +2623,7 @@ document.querySelectorAll(".modes button[data-mode]").forEach(b => b.addEventLis
   if (PRACTICA.includes(S.mode)) { ultimaPractica = S.mode; store.set(KP + "practica", S.mode); }
   renderModeExtras(); newGame();
   // En el móvil, tocar un modo lo empieza (Duelo espera a que se pongan los nombres)
-  if (S.mode === "duel") { $("#sheetPlay").textContent = "Empezar"; $("#restart2").hidden = true; }
-  else closeSheet();
+  if (S.mode !== "duel") closeSheet();
 }));
 const sel = $("#region");
 REGIONS.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); });
@@ -2849,9 +2855,6 @@ function openSheet(first) {
   if (!mqMobile.matches) return;
   $("#setTitle").innerHTML = mqHome.matches ? M.brand : "¿Qué quieres hacer?";
   requestAnimationFrame(pintarMiniMapa); setTimeout(pintarMiniMapa, 700);
-  const seguir = !first && enCurso();
-  $("#sheetPlay").textContent = seguir ? "Seguir jugando" : "Empezar";
-  $("#restart2").hidden = !seguir;
   renderResume();
   lastFocus = document.activeElement;
   document.body.classList.add("sheet-open"); $("#backdrop").hidden = false;
@@ -2866,9 +2869,7 @@ function closeSheet() {
 $("#openSettings").addEventListener("click", () => openSheet(false));
 $("#openSettings2").addEventListener("click", () => openSheet(false));
 $("#sheetClose").addEventListener("click", closeSheet);
-$("#sheetPlay").addEventListener("click", closeSheet);
 $("#backdrop").addEventListener("click", closeSheet);
-$("#restart2").addEventListener("click", () => { newGame(); closeSheet(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (closeZones()) return; closeSheet(); $("#shareModal").hidden = true; } });
 $("#skip2").addEventListener("click", () => {
   if (!S.cur && Object.keys(S.results).length && S.mode !== "explore") { $("#endcard").hidden = false; return; }
@@ -3019,17 +3020,12 @@ if (!FI) setTimeout(() => { // (Ríos y relieve no tiene banderas)
   const urls = EU || CA ? ALL.map(flagSrc) : ALL.filter(id => !SIN_BANDERA.includes(id)).map(flagSrc).concat(Object.values(CA_N).map(n => "banderas/es/ca-" + n + ".webp"));
   urls.forEach(u => { try { fetch(u).catch(() => {}); } catch (e) {} });
 }, 4000);
+// 7.4 · Dos grupos con título: España (provincias, comunidades, ríos y relieve) y El mundo (continentes y océanos)
 document.querySelectorAll(".mapseg button[data-mapa]").forEach(b => {
-  const on = b.dataset.mapa === MAPA || (b.dataset.mapa === "es" && (CA || MAPA === "fi"));
+  const on = b.dataset.mapa === MAPA;
   b.setAttribute("aria-pressed", on);
-  b.addEventListener("click", () => { if (!on) cambiarMapa(b.dataset.mapa === "es" ? (["ca", "fi"].includes(store.get("atlas:espana")) ? store.get("atlas:espana") : "es") : b.dataset.mapa); });
+  b.addEventListener("click", () => { if (!on) cambiarMapa(b.dataset.mapa); });
 });
-document.querySelectorAll(".mapsub").forEach(g => g.hidden = EU || MU); // la fila Provincias / Comunidades, solo en España
-document.querySelectorAll(".mapsub button").forEach(b => {
-  b.setAttribute("aria-pressed", b.dataset.sub === MAPA);
-  b.addEventListener("click", () => { store.set("atlas:espana", b.dataset.sub); cambiarMapa(b.dataset.sub); });
-});
-if (!EU && !MU) store.set("atlas:espana", MAPA);
 function cambiarMapa(m) {
   if (m === MAPA) return;
   const ir = () => { // 5.1.1 · se recuerda por dónde ibas en la portada, para que al recargar no salte arriba
@@ -3116,6 +3112,10 @@ requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.
 (function () {
   const VERSION = document.querySelector('meta[name="app-version"]').content;
   const NOVEDADES = [
+    ["7.4", ["🗂️ Elegir el mapa, más ordenado: dos grupos, España (Provincias, Comunidades, Ríos y relieve) y El mundo (los cinco continentes y Océanos y mares)",
+             "🎯 Juegos en tres grupos: Aprender, Practicar y Retos",
+             "📚 Ajustes › Fuentes, por mapas",
+             "⚙️ Por dentro, archivos ordenados en carpetas"]],
     ["7.3.1", ["🛠️ El botón principal muestra y abre el modo seleccionado."]],
     ["7.3", ["🗺️ Europa: el mapa ya no se corta por el sur ni por el este",
              "🏔️ Ríos y relieve: los picos son algo menores y ya no se pisan en Galicia"]],
@@ -3204,11 +3204,17 @@ requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.
       <h3>Instalar en el móvil</h3>
       ${IK.instalada() ? '<p class="ik-muted">✓ Ya la estás usando como app instalada.</p>' : '<button class="ik-btn" id="ajInst">📲 Cómo añadirla a la pantalla de inicio</button>'}
       <h3>Acerca de</h3>
-      <div class="ajabout"><img src="icon-192.png" alt=""><div><b>Atlas</b><br><span class="ik-muted">Versión ${VERSION}</span></div></div>
+      <div class="ajabout"><img src="iconos/icon-192.png" alt=""><div><b>Atlas</b><br><span class="ik-muted">Versión ${VERSION}</span></div></div>
       <p>Creada por <b>Adela Moreno Vega</b> y <b>Carlos Moreno Otto</b>.</p>
       <p class="ik-muted">© ${new Date().getFullYear()} Adela Moreno Vega y Carlos Moreno Otto. Todos los derechos reservados. Uso personal y educativo gratuito.</p>
       <h3>Fuentes</h3>
-      <p class="ik-muted">Mapa de Europa: Natural Earth (dominio público), con Crimea dentro de Ucrania y Chipre entero. Regiones de Europa: geoesquema de la ONU (M49), con Chipre en el sur. Banderas: flag-icons, de Panayiotis Lipiridis (licencia MIT). Mapa de América: Natural Earth (dominio público), sin Hawái; Groenlandia, Guayana Francesa, Puerto Rico y las Malvinas, de fondo. Regiones de América: geoesquema de la ONU (M49), con México en América Central. Bolivia: capital constitucional Sucre (el Gobierno está en La Paz). Mapas de Asia, África y Oceanía: Natural Earth (dominio público), con Somalilandia dentro de Somalia; Taiwán, el Sáhara Occidental y los territorios no independientes, de fondo. Regiones: geoesquema de la ONU (M49). Israel y Palestina no salen en Capitales porque su capital está en disputa. Guinea Ecuatorial: Ciudad de la Paz, capital desde enero de 2026. Banderas de las provincias y comunidades de España: Wikimedia Commons, vía iso3166-flag-icons de Andrew McKenna (licencia MIT); algunas provincias usan como bandera la de su diputación provincial. Ríos y relieve: los ríos grandes y sus afluentes, de Natural Earth (dominio público); los ríos cortos, las cordilleras, las mesetas y las depresiones tienen un trazado aproximado, dibujado para la app a escala de mapa escolar; las islas, del mapa del IGN (es-atlas). Altitudes de los picos: las más usadas en los libros de texto. Océanos y mares: Natural Earth 1:50m (dominio público), con los mares pequeños que no se preguntan unidos al océano o mar del que forman parte; estrechos y canales, con un punto.</p>
+      <p class="ik-muted"><b>Provincias y comunidades de España:</b> mapa del IGN (es-atlas); países vecinos, de Natural Earth. Banderas de las provincias y comunidades: Wikimedia Commons, vía iso3166-flag-icons de Andrew McKenna (licencia MIT); algunas provincias usan como bandera la de su diputación provincial.</p>
+      <p class="ik-muted"><b>Ríos y relieve:</b> los ríos grandes y sus afluentes, de Natural Earth (dominio público); los ríos cortos, las cordilleras, las mesetas y las depresiones tienen un trazado aproximado, dibujado para la app a escala de mapa escolar; las islas, del mapa del IGN (es-atlas). Altitudes de los picos: las más usadas en los libros de texto.</p>
+      <p class="ik-muted"><b>Europa:</b> Natural Earth (dominio público), con Crimea dentro de Ucrania y Chipre entero. Regiones: geoesquema de la ONU (M49), con Chipre en el sur.</p>
+      <p class="ik-muted"><b>América:</b> Natural Earth (dominio público), sin Hawái; Groenlandia, Guayana Francesa, Puerto Rico y las Malvinas, de fondo. Regiones: geoesquema de la ONU (M49), con México en América Central. Bolivia: capital constitucional Sucre (el Gobierno está en La Paz).</p>
+      <p class="ik-muted"><b>Asia, África y Oceanía:</b> Natural Earth (dominio público), con Somalilandia dentro de Somalia; Taiwán, el Sáhara Occidental y los territorios no independientes, de fondo. Regiones: geoesquema de la ONU (M49). Israel y Palestina no salen en Capitales porque su capital está en disputa. Guinea Ecuatorial: Ciudad de la Paz, capital desde enero de 2026.</p>
+      <p class="ik-muted"><b>Océanos y mares:</b> Natural Earth 1:50m (dominio público), con los mares pequeños que no se preguntan unidos al océano o mar del que forman parte; estrechos y canales, con un punto.</p>
+      <p class="ik-muted"><b>Banderas de los países:</b> flag-icons, de Panayiotis Lipiridis (licencia MIT).</p>
       <h3>Aviso</h3>
       <p class="ik-muted">Esta app es una ayuda para repasar y puede contener errores. <b>En caso de error o duda, la fuente fiable es el material oficial de la asignatura</b> (libro de texto y apuntes del profesorado).</p>
       <h3>Versión</h3>

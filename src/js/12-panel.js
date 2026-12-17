@@ -4,9 +4,6 @@ function openSheet(first) {
   if (!mqMobile.matches) return;
   $("#setTitle").innerHTML = mqHome.matches ? M.brand : "¿Qué quieres hacer?";
   requestAnimationFrame(pintarMiniMapa); setTimeout(pintarMiniMapa, 700);
-  const seguir = !first && enCurso();
-  $("#sheetPlay").textContent = seguir ? "Seguir jugando" : "Empezar";
-  $("#restart2").hidden = !seguir;
   renderResume();
   lastFocus = document.activeElement;
   document.body.classList.add("sheet-open"); $("#backdrop").hidden = false;
@@ -21,9 +18,7 @@ function closeSheet() {
 $("#openSettings").addEventListener("click", () => openSheet(false));
 $("#openSettings2").addEventListener("click", () => openSheet(false));
 $("#sheetClose").addEventListener("click", closeSheet);
-$("#sheetPlay").addEventListener("click", closeSheet);
 $("#backdrop").addEventListener("click", closeSheet);
-$("#restart2").addEventListener("click", () => { newGame(); closeSheet(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (closeZones()) return; closeSheet(); $("#shareModal").hidden = true; } });
 $("#skip2").addEventListener("click", () => {
   if (!S.cur && Object.keys(S.results).length && S.mode !== "explore") { $("#endcard").hidden = false; return; }

@@ -68,6 +68,6 @@ const s="// © 2026 Adela Moreno Vega y Carlos Moreno Otto. Datos del mapa de "+
 "// id → [nombre, nombre alternativo, capital, región (geoesquema de la ONU, M49), "+(C.europa?"1 si es de la UE":"0")+"]\n"+
 "const "+PRE+"_P = {"+Object.entries(P).map(([k,v])=>JSON.stringify(k)+":"+JSON.stringify(v)).join(",\n  ")+"};\n"+
 "// Capitales [longitud, latitud]\nconst "+PRE+"_CAPXY = "+JSON.stringify(X)+";\n";
-fs.writeFileSync("./"+FILE,s);
+fs.writeFileSync("./datos/"+FILE,s);
 console.log(K,"bytes",s.length,"vacíos",vacios,"fondo",out.filter(f=>f.id[0]==="x").length);
 for(const a of Object.keys(P)) if(!fs.existsSync("./banderas/"+a.toLowerCase()+".webp")&&!fs.existsSync("./banderas/"+a.toLowerCase()+".svg")) fs.copyFileSync("node_modules/flag-icons/flags/4x3/"+a.toLowerCase()+".svg","./banderas/"+a.toLowerCase()+".svg");

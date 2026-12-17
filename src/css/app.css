@@ -286,8 +286,6 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.875r
   filter: drop-shadow(0 6px 10px var(--shadow)); }
 .shapebox p { margin: 0; color: var(--muted); font-weight: 700; font-size: 0.875rem; text-align: center; }
 /* 3.7 · Mapa España / Europa */
-.mapsub { grid-template-columns: repeat(3, 1fr) !important; margin-top: 6px; }
-.mapsub[hidden] { display: none !important; }
 .mapseg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
 .mapseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1.5px solid transparent;
   border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; font: 600 1rem/1 var(--f-display); }
@@ -535,7 +533,13 @@ body.tablet .keyhelp .kh-mouse { display: none; } body.tablet .keyhelp .kh-touch
 .startbtn:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
 .modes button .dif { grid-column: 2; font-style: normal; font-size: 0.875rem; font-weight: 700; color: var(--muted); }
 .modes.lista button svg { grid-row: span 3; }
-#juegosTit { margin-top: 4px; }
+.grupojuegos { margin-top: 6px; }
+/* 7.4 · Elegir el mapa en dos grupos con título: España y El mundo */
+.mapgrp { margin-top: 8px; }
+.mapseg button { font-size: 0.9rem; padding: 0 2px; }
+.mapseg button svg { width: 13px; height: 13px; }
+.mapgrp + .mapseg { margin-top: -4px; }
+.homebar .mapgrp:first-child { margin-top: 0; }
 button.minimap { border: 0; padding: 0; width: 100%; cursor: pointer; font: inherit; color: var(--ink); }
 button.minimap:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
 .mm-chip { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px;
@@ -597,7 +601,6 @@ body.mundo #map { background: var(--bg); }
 .prov.fis.f-oceano, .prov.fis.f-mares { stroke: var(--river); stroke-width: 0.8px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; stroke-opacity: .55; }
 .prov.fis.f-oceano.off, .prov.fis.f-mares.off { fill: var(--sea); stroke-opacity: .2; }
 @media (hover: hover) { .prov.fis.f-oceano:not(.off):hover, .prov.fis.f-mares:not(.off):hover { fill: color-mix(in srgb, var(--accent) 22%, var(--sea)); } }
-.mapseg button[data-mapa="mu"] { grid-column: 1 / -1; }
 
 /* ---------- 7.1 · Revisión de diseño gráfico ---------- */
 /* Tintas de estado con contraste AA como texto (el ámbar y el verde de antes quedaban en 3,1:1 y 4,3:1) */
@@ -645,7 +648,6 @@ body.mundo #map { background: var(--bg); }
 .mapseg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mapseg button { min-width: 0; padding: 0 4px; gap: 4px; font-size: 0.95rem; text-wrap: balance; }
 .mapseg button svg { width: 15px; height: 15px; flex: none; }
-.mapseg button[data-mapa="mu"] { font-size: 1rem; }
 /* Ríos y relieve: sierras más oscuras y finas; los picos, con el triángulo relleno para leerse sobre la textura */
 .prov.fis.f-sierra { stroke: color-mix(in srgb, var(--relieve) 78%, var(--ink)); stroke-width: 6px; stroke-opacity: .6; }
 @media (max-width: 600px) { .prov.fis.f-sierra { stroke-width: 5px; } }
@@ -667,9 +669,6 @@ body.mundo .brand small, body.mundo .scale { color: var(--muted); }
 }
 @media (max-width: 380px) { .tb-mode { display: none; } .tb-zone { flex: 1 1 0; } }
 /* El selector de tres cabe con aire: letra y marca algo menores; en móvil, «Inicio» pasa a ser solo la casa (su nombre accesible no cambia) */
-.mapsub { gap: 6px !important; }
-.mapsub button { font-size: 0.9rem; padding: 0 2px; }
-.mapsub button svg { width: 13px; height: 13px; }
 @media (max-width: 430px) and (min-height: 521px) {
   .tb-home { width: 44px; padding: 0; justify-content: center; }
   .tb-home span { display: none; }

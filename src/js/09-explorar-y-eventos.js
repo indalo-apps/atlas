@@ -41,8 +41,7 @@ document.querySelectorAll(".modes button[data-mode]").forEach(b => b.addEventLis
   if (PRACTICA.includes(S.mode)) { ultimaPractica = S.mode; store.set(KP + "practica", S.mode); }
   renderModeExtras(); newGame();
   // En el móvil, tocar un modo lo empieza (Duelo espera a que se pongan los nombres)
-  if (S.mode === "duel") { $("#sheetPlay").textContent = "Empezar"; $("#restart2").hidden = true; }
-  else closeSheet();
+  if (S.mode !== "duel") closeSheet();
 }));
 const sel = $("#region");
 REGIONS.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); });

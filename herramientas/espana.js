@@ -4,7 +4,7 @@
 // · Países vecinos: Natural Earth 1:10m vía world-atlas, recortados alrededor de España y redondeados a 3 decimales.
 // · Ríos: Natural Earth (rivers_lake_centerlines) no está en npm; se conservan los que ya trae espana.js.
 const fs=require("fs"),topo=require("topojson-client"),pc=require("polygon-clipping");
-const lee=n=>{const s=fs.readFileSync("espana.js","utf8"),i=s.indexOf("const "+n+" = ")+n.length+9;return JSON.parse(s.slice(i,s.indexOf(";\n",i)));};
+const lee=n=>{const s=fs.readFileSync("datos/espana.js","utf8"),i=s.indexOf("const "+n+" = ")+n.length+9;return JSON.parse(s.slice(i,s.indexOf(";\n",i)));};
 const TOPO=JSON.parse(fs.readFileSync("node_modules/es-atlas/es/provinces.json"));
 const RIOS=lee("RIOS_ES");
 const w=JSON.parse(fs.readFileSync("node_modules/world-atlas/countries-10m.json"));
@@ -19,4 +19,4 @@ const V={type:"FeatureCollection",features:N.map(([id,nom])=>{
 const s="// © 2026 Adela Moreno Vega y Carlos Moreno Otto. Datos del mapa de España del Atlas (provincias y comunidades).\n"+
 "// Provincias y comunidades: es-atlas (IGN); países vecinos y ríos: Natural Earth (dominio público). Se carga solo con el mapa de España.\n"+
 "const TOPO_ES = "+JSON.stringify(TOPO)+";\nconst VECINOS_ES = "+JSON.stringify(V)+";\nconst RIOS_ES = "+JSON.stringify(RIOS)+";\n";
-fs.writeFileSync("espana.js",s); console.log("espana.js",s.length,"bytes");
+fs.writeFileSync("datos/espana.js",s); console.log("espana.js",s.length,"bytes");

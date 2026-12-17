@@ -2,6 +2,10 @@
 (function () {
   const VERSION = document.querySelector('meta[name="app-version"]').content;
   const NOVEDADES = [
+    ["7.4", ["🗂️ Elegir el mapa, más ordenado: dos grupos, España (Provincias, Comunidades, Ríos y relieve) y El mundo (los cinco continentes y Océanos y mares)",
+             "🎯 Juegos en tres grupos: Aprender, Practicar y Retos",
+             "📚 Ajustes › Fuentes, por mapas",
+             "⚙️ Por dentro, archivos ordenados en carpetas"]],
     ["7.3.1", ["🛠️ El botón principal muestra y abre el modo seleccionado."]],
     ["7.3", ["🗺️ Europa: el mapa ya no se corta por el sur ni por el este",
              "🏔️ Ríos y relieve: los picos son algo menores y ya no se pisan en Galicia"]],
@@ -90,11 +94,17 @@
       <h3>Instalar en el móvil</h3>
       ${IK.instalada() ? '<p class="ik-muted">✓ Ya la estás usando como app instalada.</p>' : '<button class="ik-btn" id="ajInst">📲 Cómo añadirla a la pantalla de inicio</button>'}
       <h3>Acerca de</h3>
-      <div class="ajabout"><img src="icon-192.png" alt=""><div><b>Atlas</b><br><span class="ik-muted">Versión ${VERSION}</span></div></div>
+      <div class="ajabout"><img src="iconos/icon-192.png" alt=""><div><b>Atlas</b><br><span class="ik-muted">Versión ${VERSION}</span></div></div>
       <p>Creada por <b>Adela Moreno Vega</b> y <b>Carlos Moreno Otto</b>.</p>
       <p class="ik-muted">© ${new Date().getFullYear()} Adela Moreno Vega y Carlos Moreno Otto. Todos los derechos reservados. Uso personal y educativo gratuito.</p>
       <h3>Fuentes</h3>
-      <p class="ik-muted">Mapa de Europa: Natural Earth (dominio público), con Crimea dentro de Ucrania y Chipre entero. Regiones de Europa: geoesquema de la ONU (M49), con Chipre en el sur. Banderas: flag-icons, de Panayiotis Lipiridis (licencia MIT). Mapa de América: Natural Earth (dominio público), sin Hawái; Groenlandia, Guayana Francesa, Puerto Rico y las Malvinas, de fondo. Regiones de América: geoesquema de la ONU (M49), con México en América Central. Bolivia: capital constitucional Sucre (el Gobierno está en La Paz). Mapas de Asia, África y Oceanía: Natural Earth (dominio público), con Somalilandia dentro de Somalia; Taiwán, el Sáhara Occidental y los territorios no independientes, de fondo. Regiones: geoesquema de la ONU (M49). Israel y Palestina no salen en Capitales porque su capital está en disputa. Guinea Ecuatorial: Ciudad de la Paz, capital desde enero de 2026. Banderas de las provincias y comunidades de España: Wikimedia Commons, vía iso3166-flag-icons de Andrew McKenna (licencia MIT); algunas provincias usan como bandera la de su diputación provincial. Ríos y relieve: los ríos grandes y sus afluentes, de Natural Earth (dominio público); los ríos cortos, las cordilleras, las mesetas y las depresiones tienen un trazado aproximado, dibujado para la app a escala de mapa escolar; las islas, del mapa del IGN (es-atlas). Altitudes de los picos: las más usadas en los libros de texto. Océanos y mares: Natural Earth 1:50m (dominio público), con los mares pequeños que no se preguntan unidos al océano o mar del que forman parte; estrechos y canales, con un punto.</p>
+      <p class="ik-muted"><b>Provincias y comunidades de España:</b> mapa del IGN (es-atlas); países vecinos, de Natural Earth. Banderas de las provincias y comunidades: Wikimedia Commons, vía iso3166-flag-icons de Andrew McKenna (licencia MIT); algunas provincias usan como bandera la de su diputación provincial.</p>
+      <p class="ik-muted"><b>Ríos y relieve:</b> los ríos grandes y sus afluentes, de Natural Earth (dominio público); los ríos cortos, las cordilleras, las mesetas y las depresiones tienen un trazado aproximado, dibujado para la app a escala de mapa escolar; las islas, del mapa del IGN (es-atlas). Altitudes de los picos: las más usadas en los libros de texto.</p>
+      <p class="ik-muted"><b>Europa:</b> Natural Earth (dominio público), con Crimea dentro de Ucrania y Chipre entero. Regiones: geoesquema de la ONU (M49), con Chipre en el sur.</p>
+      <p class="ik-muted"><b>América:</b> Natural Earth (dominio público), sin Hawái; Groenlandia, Guayana Francesa, Puerto Rico y las Malvinas, de fondo. Regiones: geoesquema de la ONU (M49), con México en América Central. Bolivia: capital constitucional Sucre (el Gobierno está en La Paz).</p>
+      <p class="ik-muted"><b>Asia, África y Oceanía:</b> Natural Earth (dominio público), con Somalilandia dentro de Somalia; Taiwán, el Sáhara Occidental y los territorios no independientes, de fondo. Regiones: geoesquema de la ONU (M49). Israel y Palestina no salen en Capitales porque su capital está en disputa. Guinea Ecuatorial: Ciudad de la Paz, capital desde enero de 2026.</p>
+      <p class="ik-muted"><b>Océanos y mares:</b> Natural Earth 1:50m (dominio público), con los mares pequeños que no se preguntan unidos al océano o mar del que forman parte; estrechos y canales, con un punto.</p>
+      <p class="ik-muted"><b>Banderas de los países:</b> flag-icons, de Panayiotis Lipiridis (licencia MIT).</p>
       <h3>Aviso</h3>
       <p class="ik-muted">Esta app es una ayuda para repasar y puede contener errores. <b>En caso de error o duda, la fuente fiable es el material oficial de la asignatura</b> (libro de texto y apuntes del profesorado).</p>
       <h3>Versión</h3>

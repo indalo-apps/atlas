@@ -29,6 +29,8 @@ jobs:
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
       - name: Partidas en los 9 mapas
         run: python pruebas/partidas.py
+      - name: Mapas y juegos en sus grupos, sin archivos perdidos
+        run: python pruebas/selector.py
       - name: Selección y botón de inicio
         run: python pruebas/inicio.py
       - name: Avisos de versión nueva

@@ -55,19 +55,20 @@
         <span class="sb-txt"><b>Empezar a jugar</b><span id="startTxt"></span></span>
       </button>
       <div class="homebar">
-      <div class="mapseg" role="group" aria-label="Mapa">
-        <button type="button" data-mapa="es" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>España</button>
+      <p class="eyebrow mapgrp" id="mapEsTit">España</p>
+      <div class="mapseg" role="group" aria-labelledby="mapEsTit">
+        <button type="button" data-mapa="es" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Provincias</button>
+        <button type="button" data-mapa="ca" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Comunidades</button>
+        <button type="button" data-mapa="fi" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ríos y relieve</button>
+      </div>
+      <p class="eyebrow mapgrp" id="mapMundoTit">El mundo</p>
+      <div class="mapseg" role="group" aria-labelledby="mapMundoTit">
         <button type="button" data-mapa="eu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Europa</button>
         <button type="button" data-mapa="am" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>América</button>
         <button type="button" data-mapa="as" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Asia</button>
         <button type="button" data-mapa="af" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>África</button>
         <button type="button" data-mapa="oc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Oceanía</button>
-        <button type="button" data-mapa="mu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Mundo · Océanos y mares</button>
-      </div>
-      <div class="mapseg mapsub" role="group" aria-label="España: provincias, comunidades o ríos y relieve" hidden>
-        <button type="button" data-sub="es" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Provincias</button>
-        <button type="button" data-sub="ca" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Comunidades</button>
-        <button type="button" data-sub="fi" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ríos y relieve</button>
+        <button type="button" data-mapa="mu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Océanos y mares</button>
       </div>
       <button type="button" class="zonebtn" id="zoneBtn" aria-haspopup="dialog">
         <svg class="zb-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>
@@ -81,16 +82,22 @@
       </button>
       <button type="button" class="linkbtn" id="restartLink" hidden>Empezar de nuevo</button>
       <button type="button" class="minimap" id="miniMap"></button>
-      <p class="eyebrow" id="juegosTit">Juegos</p>
-      <div class="modes lista" role="group" aria-labelledby="juegosTit">
+      <p class="eyebrow grupojuegos" id="aprenderTit">Aprender</p>
+      <div class="modes lista" role="group" aria-labelledby="aprenderTit">
         <button id="m-explore" data-mode="explore" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.2 15.2L20.5 20.5"/></svg><b>Explorar</b><span>Sin preguntas</span></button>
         <button id="m-due" class="duecard" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15l2.3 2.3 4.7-4.6"/></svg><b>Repaso del día</b><span id="dueTxt">Nada pendiente hoy</span></button>
+      </div>
+      <p class="eyebrow grupojuegos" id="practicarTit">Practicar</p>
+      <div class="modes lista" role="group" aria-labelledby="practicarTit">
         <button id="m-find" data-mode="find" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5"/></svg><b>Encuéntrala</b><span>Toca la provincia</span><i class="dif">●○○ Fácil</i></button>
         <button id="m-name" data-mode="name" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4.2"/><path d="M12 17.3v.2"/></svg><b>¿Cuál es?</b><span>Elige el nombre</span><i class="dif">●○○ Fácil</i></button>
         <button id="m-cap" data-mode="cap" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6-4.5-4.2 6.1-.8z"/></svg><b>Capitales</b><span>Busca la capital</span><i class="dif">●●○ Media</i></button>
         <button id="m-gent" data-mode="gent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19.5c.6-3 2.7-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.8" cy="9.3" r="2.3"/><path d="M15.8 14.8c2.4-.2 4.2 1.3 4.7 4"/></svg><b>Gentilicios</b><span>Por el gentilicio</span><i class="dif">●●○ Media</i></button>
         <button id="m-flag" data-mode="flag" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2 6 2 10 0s4 0 4 0v9s-1.5-1.5-4 0-6-2-10 0"/></svg><b>Banderas</b><span>¿De qué país es?</span><i class="dif">●●○ Media</i></button>
         <button id="m-shape" data-mode="shape" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8l3.8-3.5 3.4 2 3.8-1.4 2.8 3.7-1.4 3.7 1.9 3.4-4.2 2.9-3.3-1-3.8 1.9-2.8-3.3.5-3.8z"/></svg><b>Siluetas</b><span>Reconoce la forma</span><i class="dif">●●● Difícil</i></button>
+      </div>
+      <p class="eyebrow grupojuegos" id="retosTit">Retos</p>
+      <div class="modes lista" role="group" aria-labelledby="retosTit">
         <button id="m-time" data-mode="time" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M9.5 3h5M12 3v3.5M18 7.5l1.5-1.5"/></svg><b>Contrarreloj</b><span><span class="num">60</span> segundos</span><i class="dif">●●● Difícil</i></button>
         <button id="m-duel" data-mode="duel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5l8 8M19.5 4.5l-8 8"/><path d="M7 17l-3 3M17 17l3 3M5 14.5l4.5 4.5M19 14.5L14.5 19"/></svg><b>Duelo</b><span>Dos jugadores</span><i class="dif"></i></button>
       </div>
@@ -113,10 +120,6 @@
           <input type="checkbox" id="capOnly" checked>
           <span>Solo capitales con nombre distinto<small id="capOnlyTxt">Oviedo, Santander, Bilbao, San Sebastián, Vitoria-Gasteiz, Pamplona, Logroño y Palma</small></span>
         </label>
-      </div>
-      <div class="row mobile-only" hidden>
-        <button class="btn ghost" id="restart2">Empezar de nuevo</button>
-        <button class="btn primary wide" id="sheetPlay">Jugar</button>
       </div>
       <div class="menufoot">
         <button class="soundbtn" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span id="soundTxt">Sonido</span></button>

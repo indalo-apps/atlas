@@ -39,17 +39,12 @@ if (!FI) setTimeout(() => { // (Ríos y relieve no tiene banderas)
   const urls = EU || CA ? ALL.map(flagSrc) : ALL.filter(id => !SIN_BANDERA.includes(id)).map(flagSrc).concat(Object.values(CA_N).map(n => "banderas/es/ca-" + n + ".webp"));
   urls.forEach(u => { try { fetch(u).catch(() => {}); } catch (e) {} });
 }, 4000);
+// 7.4 · Dos grupos con título: España (provincias, comunidades, ríos y relieve) y El mundo (continentes y océanos)
 document.querySelectorAll(".mapseg button[data-mapa]").forEach(b => {
-  const on = b.dataset.mapa === MAPA || (b.dataset.mapa === "es" && (CA || MAPA === "fi"));
+  const on = b.dataset.mapa === MAPA;
   b.setAttribute("aria-pressed", on);
-  b.addEventListener("click", () => { if (!on) cambiarMapa(b.dataset.mapa === "es" ? (["ca", "fi"].includes(store.get("atlas:espana")) ? store.get("atlas:espana") : "es") : b.dataset.mapa); });
+  b.addEventListener("click", () => { if (!on) cambiarMapa(b.dataset.mapa); });
 });
-document.querySelectorAll(".mapsub").forEach(g => g.hidden = EU || MU); // la fila Provincias / Comunidades, solo en España
-document.querySelectorAll(".mapsub button").forEach(b => {
-  b.setAttribute("aria-pressed", b.dataset.sub === MAPA);
-  b.addEventListener("click", () => { store.set("atlas:espana", b.dataset.sub); cambiarMapa(b.dataset.sub); });
-});
-if (!EU && !MU) store.set("atlas:espana", MAPA);
 function cambiarMapa(m) {
   if (m === MAPA) return;
   const ir = () => { // 5.1.1 · se recuerda por dónde ibas en la portada, para que al recargar no salte arriba

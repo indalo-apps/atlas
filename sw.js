@@ -1,33 +1,33 @@
 // © 2026 Adela Moreno Vega y Carlos Moreno Otto. Todos los derechos reservados.
 // Service worker del Atlas: guarda el juego para usarlo sin conexión.
 // Al subir una versión nueva, cambia el nombre de la caché y se borra la anterior.
-const CACHE = "atlas-v7.3.1-20261207";
+const CACHE = "atlas-v7.4-20261217";
 const ARCHIVOS = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "AtkinsonHyperlegible-1.woff2",
-  "AtkinsonHyperlegible-2.woff2",
-  "BricolageGrotesque-3.woff2",
-  "apple-touch-icon.png",
-  "d3-composite-projections.min.js",
-  "d3-parcial.js",
-  "espana.js",
-  "europa.js",
-  "america.js",
-  "asia.js",
-  "africa.js",
-  "oceania.js",
-  "fisico.js",
-  "mundo.js",
-  "fonts.css",
-  "icon-192.png",
-  "icon-512.png",
-  "icon-152.png",
-  "icon-167.png",
-  "icon-maskable-512.png",
-  "favicon-32.png",
-  "topojson.min.js"
+  "fuentes/AtkinsonHyperlegible-1.woff2",
+  "fuentes/AtkinsonHyperlegible-2.woff2",
+  "fuentes/BricolageGrotesque-3.woff2",
+  "iconos/apple-touch-icon.png",
+  "lib/d3-composite-projections.min.js",
+  "lib/d3-parcial.js",
+  "datos/espana.js",
+  "datos/europa.js",
+  "datos/america.js",
+  "datos/asia.js",
+  "datos/africa.js",
+  "datos/oceania.js",
+  "datos/fisico.js",
+  "datos/mundo.js",
+  "fuentes/fonts.css",
+  "iconos/icon-192.png",
+  "iconos/icon-512.png",
+  "iconos/icon-152.png",
+  "iconos/icon-167.png",
+  "iconos/icon-maskable-512.png",
+  "iconos/favicon-32.png",
+  "lib/topojson.min.js"
 ];
 
 self.addEventListener("install", e => {

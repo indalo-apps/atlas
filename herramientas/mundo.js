@@ -162,7 +162,7 @@ const out = "// © 2026 Adela Moreno Vega y Carlos Moreno Otto. Datos del mapa �
   "// Generado con herramientas/mundo.js: no se edita a mano.\n" +
   "const MU_TOPO = " + JSON.stringify(W) + ";\nconst MU_P = " + JSON.stringify(FP) + ";\nconst MU_PISTA = " + JSON.stringify(PISTA) + ";\nconst MU_ANCLA = " + JSON.stringify(ancla) + ";\n" +
   "const MU_GEO = " + JSON.stringify({ type: "FeatureCollection", features: feats }) + ";\n";
-fs.writeFileSync("mundo.js", out);
+fs.writeFileSync("datos/mundo.js", out);
 const cuenta = {}; Object.values(P).forEach(v => cuenta[v[3]] = (cuenta[v[3]] || 0) + 1);
 console.log("mundo.js", out.length, "bytes ·", Object.keys(P).length, "lugares", cuenta);
 const sinUsar = MAR.map(f => f.properties.name).filter(n => !DE_NE[n]); console.log("Sin dibujar:", sinUsar.join(", "));

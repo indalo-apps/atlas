@@ -277,7 +277,7 @@ for (const id of Object.keys(P)) {
 }
 // Islas: de los polígonos de las provincias de es-atlas (en espana.js)
 {
-  const s = fs.readFileSync("espana.js", "utf8"), i = s.indexOf("const TOPO_ES = ") + 16, T = JSON.parse(s.slice(i, s.indexOf(";\n", i)));
+  const s = fs.readFileSync("datos/espana.js", "utf8"), i = s.indexOf("const TOPO_ES = ") + 16, T = JSON.parse(s.slice(i, s.indexOf(";\n", i)));
   const prov = topo.feature(T, T.objects.provinces).features;
   for (const [id, [pv, c]] of Object.entries(ISLAS)) {
     const f = prov.find(x => x.id === pv), polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
@@ -303,6 +303,6 @@ const out = "// © 2026 Adela Moreno Vega y Carlos Moreno Otto. Datos del mapa �
   "// Islas: es-atlas (IGN). Generado con herramientas/fisico.js: no se edita a mano.\n" +
   "const FI_P = " + JSON.stringify(FP) + ";\nconst FI_PISTA = " + JSON.stringify(PISTA) + ";\nconst FI_ANCLA = " + JSON.stringify(ancla) + ";\n" +
   "const FI_GEO = " + JSON.stringify({ type: "FeatureCollection", features: feats }) + ";\n";
-fs.writeFileSync("fisico.js", out);
+fs.writeFileSync("datos/fisico.js", out);
 const cuenta = {}; Object.values(P).forEach(v => cuenta[v[3]] = (cuenta[v[3]] || 0) + 1);
 console.log("fisico.js", out.length, "bytes ·", Object.keys(P).length, "lugares", cuenta);
