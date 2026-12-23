@@ -30,6 +30,7 @@ svg.append("defs").html(
   '<pattern id="p-llano" patternUnits="userSpaceOnUse" width="6" height="6"><circle cx="3" cy="3" r="0.75" class="pat-llano"/></pattern>' +
   '<pattern id="p-montana" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(-35)"><line x1="0" y1="3" x2="6" y2="3" class="pat-montana"/></pattern>');
 const gZoom = d3.select("#map").append("g");
+if (MU) gZoom.node().appendChild(document.querySelector(".esfera")); // 8.0 · el globo se amplía y se mueve con el mapa
 // Los vecinos se dibujan con la misma proyección de la península pero sin el recorte del mapa compuesto
 const projVec = composite
   ? d3.geoConicConformal().rotate([5, -38.6]).parallels([0, 60]).scale(projection.scale()).translate(projection.translate())
@@ -65,7 +66,7 @@ gRios.selectAll("path").data(RIOS.features).join("path").attr("class", "rio").at
 // Ríos y sierras se tocan en una franja invisible más ancha que la línea (el dedo no tiene que acertar en 2 px)
 const lineHits = gZoom.append("g").selectAll("path").data(features.filter(esLinea)).join("path")
   .attr("class", f => "marker linea-hit h-" + tipo(f)).attr("data-id", f => f.id).attr("d", pathLinea);
-document.body.classList.toggle("fisico", FI); document.body.classList.toggle("mundo", MU);
+document.body.classList.toggle("fisico", FI); document.body.classList.toggle("mundo", MU); document.body.classList.toggle("montes", MO);
 const rioLbl = gRios.selectAll("text").data(RIOS.features).join("text").attr("class", "rio-lbl").text(f => f.properties.name)
   .each(function (f) {
     const linea = f.geometry.coordinates.reduce((a, b) => b.length > a.length ? b : a);
@@ -204,8 +205,8 @@ function setCanaryLayout(below) {
   });
   if (tr) canShadow.attr("transform", tr + " translate(1.5,2.5)"); else canShadow.attr("transform", "translate(1.5,2.5)");
   Object.keys(cCache).forEach(k => delete cCache[k]);
-  const extra = insetBox ? [[tCan([insetBox[0], insetBox[1]]), tCan([insetBox[0] + insetBox[2], insetBox[1] + insetBox[3]])]] : [];
-  HOME = boundsOf(ALL, mode === "below" ? 0.016 : 0.03, mode === "below" ? extra : []);
+  const extra = MO ? [path.bounds({ type: "Sphere" })] : insetBox ? [[tCan([insetBox[0], insetBox[1]]), tCan([insetBox[0] + insetBox[2], insetBox[1] + insetBox[3]])]] : [];
+  HOME = boundsOf(ALL, MO ? 0.01 : mode === "below" ? 0.016 : 0.03, mode === "below" || MO ? extra : []);
   if (mode === "side" && !EU) HOME[3] += HOME[3] * 0.05; // un poco más de costa africana bajo Ceuta y Melilla
   if (EU) { // Europa es casi cuadrada: en pantallas apaisadas se ensancha el encuadre para que quepa entera
     const st = document.getElementById("stage"), A = st.clientWidth / Math.max(1, st.clientHeight);

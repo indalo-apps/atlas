@@ -1,7 +1,7 @@
 {
   "name": "Atlas",
   "short_name": "Atlas",
-  "description": "Aprende las provincias y comunidades de España y los países del mundo, con sus capitales y banderas, jugando con el mapa.",
+  "description": "Aprende las provincias y comunidades de España y los países del mundo, con sus capitales y banderas, y los ríos, montañas y mares, jugando con el mapa.",
   "start_url": "./",
   "scope": "./",
   "id": "./",

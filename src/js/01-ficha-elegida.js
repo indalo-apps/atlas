@@ -14,12 +14,13 @@ const EUR = MAPA === "eu";
 const EU = !M.espana && !M.fisico;
 const CA = MAPA === "ca";
 const FI = !!M.fisico; // 6.0 · mapas físicos: Ríos y relieve (fi) y, desde 7.0, Océanos y mares (mu)
-const MU = MAPA === "mu";
+const MU = !!M.mundo; // mapamundis: Océanos y mares (mu) y, desde 8.0, Ríos y montañas (mo)
+const MO = MAPA === "mo";
 // Textos que cambian según el mapa: en comunidades, los de provincias se dicen de comunidades (mismo género)
 const aCom = t => typeof t === "string" ? t.replace(/provincias/g, "comunidades").replace(/provincia/g, "comunidad").replace(/Provincias/g, "Comunidades").replace(/Provincia/g, "Comunidad") : t;
 // En Ríos y relieve se habla de «lugares» (el río, la sierra, el cabo…)
 const aFis = t => typeof t === "string" ? t.replace(/provincias respondidas/g, "lugares respondidos").replace(/provincia respondida/g, "lugar respondido")
-  .replace(/Encuéntrala/g, "Encuéntralo").replace(/una provincia/g, "un lugar").replace(/su provincia/g, "su lugar").replace(/qué provincia/g, "qué lugar").replace(/Qué provincia/g, "Qué lugar")
+  .replace(/Encuéntrala/g, "Encuéntralo").replace(/una provincia/g, "un lugar").replace(/su provincia/g, "su lugar").replace(/está marcada/g, "está marcado").replace(/qué provincia/g, "qué lugar").replace(/Qué provincia/g, "Qué lugar")
   .replace(/provincias/g, "lugares").replace(/provincia/g, "lugar").replace(/Provincias/g, "Lugares").replace(/Provincia/g, "Lugar") : t;
 const tx = (es, eu, am) => AM && am !== undefined && am !== null ? am : EU ? eu : CA ? aCom(es) : FI ? aFis(es) : es;
 const KP = M.kp; // lo guardado (récords, repaso, zona) va aparte en cada mapa
@@ -154,7 +155,7 @@ const CA_N = { "Andalucía": "01", "Aragón": "02", "Principado de Asturias": "0
   "Castilla-La Mancha": "08", "Cataluña": "09", "Comunitat Valenciana": "10", "Extremadura": "11", "Galicia": "12", "Comunidad de Madrid": "13", "Región de Murcia": "14",
   "Navarra": "15", "País Vasco": "16", "La Rioja": "17", "Ciudad autónoma de Ceuta": "18", "Ciudad autónoma de Melilla": "19" };
 const flagCa = () => !EU && !CA && $("#flagCa").checked; // en Banderas de España, ¿se preguntan las comunidades?
-const FCA = () => S.mode === "flag" && flagCa();
+const FCA = () => S.mode === "flag" && (S.mezcla ? !!S.fca : flagCa()); // en el repaso mezclado lo dice cada pregunta
 // Descripción de cada bandera de España (comunidades y provincias), para el lector de pantalla y al responder
 const BANDERA_CA = {
   "01": "franjas horizontales verde, blanca y verde, con el escudo de Hércules y dos leones", "02": "cuatro barras rojas sobre amarillo, con el escudo de Aragón",
@@ -215,7 +216,7 @@ const GENT = {
 };
 // Algunos tienen más de un gentilicio aceptado (separados por "|"): se pregunta por uno y al acertar se enseñan todos
 const gents = id => ((CA ? GENT_CA : GENT)[id] || "").split("|");
-const OPT_MODES = ["name", "shape", "flag"], TAP_MODES = ["find", "cap", "time", "gent", "duel"];
+const OPT_MODES = ["name", "shape", "flag"], VER_MODES = ["name", "write"], TAP_MODES = ["find", "cap", "time", "gent", "duel"];
 const ALL = Object.keys(P);
 // Zona extra de cada mapa de países: la Unión Europea en Europa; los países de habla hispana en América
 const EXTRA = M.extra || null;

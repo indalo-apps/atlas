@@ -2,6 +2,16 @@
 (function () {
   const VERSION = document.querySelector('meta[name="app-version"]').content;
   const NOVEDADES = [
+    ["8.0", ["💡 En el móvil y la tableta ya se ve la explicación al responder. Tras un fallo, tú decides cuándo pasar a la siguiente",
+             "📊 Mi progreso: el mapa pintado con lo que ya te sabes, lo que está en repaso y lo que falta",
+             "✍️ Juego nuevo, Escríbelo: ves el lugar marcado y escribes su nombre",
+             "📅 Preparar un examen: di qué entra y qué día es, y la app reparte el repaso",
+             "🏔️ Mapa nuevo: ríos, cordilleras, picos y desiertos del mundo",
+             "🔟 Partidas de 10, 20 o todas las preguntas; y si cierras la app, la partida te espera",
+             "🔎 Buscador en Explorar, en todos los mapas",
+             "🔁 El Repaso del día junta todos los juegos",
+             "💾 Copia de tu progreso, en Ajustes",
+             "🛠️ Pedir la respuesta ya no puntúa como saberla, las banderas funcionan sin conexión y las islas pequeñas se tocan mejor"]],
     ["7.4", ["🗂️ Elegir el mapa, más ordenado: dos grupos, España (Provincias, Comunidades, Ríos y relieve) y El mundo (los cinco continentes y Océanos y mares)",
              "🎯 Juegos en tres grupos: Aprender, Practicar y Retos",
              "📚 Ajustes › Fuentes, por mapas",
@@ -89,10 +99,51 @@
     IK.hoja(`<div class="aj"><h2>${desde ? "¡La app se ha actualizado!" : "Novedades"}</h2><div class="nov">${lista(desde)}</div>
       <div class="ik-nav"><button class="ik-btn" data-ik="cerrar">Entendido</button></div></div>`, "Novedades");
   }
+  // 8.0 · Copia de seguridad: todo lo que empieza por «atlas:» (las demás apps de indalo-apps comparten almacén)
+  const decir = t => { const m = $("#ajCopiaMsg"); if (m) m.textContent = t; };
+  async function guardarCopia() {
+    const datos = {}; Object.keys(localStorage).filter(k => k.indexOf("atlas:") === 0).forEach(k => datos[k] = localStorage.getItem(k));
+    const nombre = "atlas-copia-" + new Date().toISOString().slice(0, 10) + ".json";
+    const f = new File([JSON.stringify({ app: "atlas", version: VERSION, fecha: new Date().toISOString(), datos })], nombre, { type: "application/json" });
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f], title: nombre }); decir("✓ Copia guardada."); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+    decir("✓ Copia descargada: " + nombre);
+  }
+  // Se suma a lo que haya: el récord más alto, lo que te sabes en cualquiera de los dos y, si algo está en repaso en los dos, lo más flojo
+  async function recuperarCopia(f) {
+    let c; try { c = JSON.parse(await f.text()); } catch (e) { c = null; }
+    if (!c || c.app !== "atlas" || !c.datos || typeof c.datos !== "object") return decir("Ese archivo no es una copia del Atlas.");
+    const lee = t => { try { return JSON.parse(t); } catch (e) { return null; } }, objeto = x => x && typeof x === "object" && !Array.isArray(x);
+    let n = 0;
+    try {
+      Object.keys(c.datos).forEach(k => {
+        if (k.indexOf("atlas:") !== 0) return;
+        const nuevo = lee(c.datos[k]), actual = lee(localStorage.getItem(k)); if (nuevo === null) return;
+        let r = nuevo;
+        if (objeto(actual)) {
+          if (!objeto(nuevo)) return;
+          if ("score" in actual) r = nuevo.score > actual.score || (nuevo.score === actual.score && nuevo.ms < actual.ms) ? nuevo : actual;
+          else if (/:repaso$/.test(k)) { r = Object.assign({}, actual); Object.keys(nuevo).forEach(m => { r[m] = Object.assign({}, r[m]); Object.keys(nuevo[m] || {}).forEach(id => { const a = r[m][id], b = nuevo[m][id]; if (b && (!a || b.b < a.b)) r[m][id] = b; }); }); }
+          else if (/:visto$/.test(k)) { r = Object.assign({}, actual); Object.keys(nuevo).forEach(m => { r[m] = Object.assign({}, r[m]); Object.keys(nuevo[m] || {}).forEach(id => { r[m][id] = Math.max(r[m][id] || 0, nuevo[m][id] ? 1 : 0); }); }); }
+          else r = actual;
+        } else if (actual !== null) r = actual; // los ajustes de este móvil mandan
+        localStorage.setItem(k, JSON.stringify(r)); n++;
+      });
+    } catch (e) { return decir("No se ha podido recuperar entera: el móvil no tiene sitio."); }
+    if (!n) return decir("La copia está vacía.");
+    decir("✓ Copia recuperada. Se abre otra vez el Atlas…"); setTimeout(() => location.replace(location.pathname), 1200);
+  }
   function ajustes() {
     IK.hoja(`<div class="aj"><h2>Ajustes</h2>
       <h3>Instalar en el móvil</h3>
       ${IK.instalada() ? '<p class="ik-muted">✓ Ya la estás usando como app instalada.</p>' : '<button class="ik-btn" id="ajInst">📲 Cómo añadirla a la pantalla de inicio</button>'}
+      <h3>Tu copia</h3>
+      <p class="ik-muted">Tus récords, tu progreso y tu examen se guardan solo en este dispositivo. Haz una copia si vas a cambiar de móvil o a borrar la app.</p>
+      <div class="ajrow"><button class="ik-btn ik-ghost" id="ajCopia">Guardar copia</button><button class="ik-btn ik-ghost" id="ajRecuperar">Recuperar copia</button></div>
+      <input type="file" id="ajFichero" accept=".json,application/json" hidden aria-label="Archivo de la copia">
+      <p class="ik-muted" id="ajCopiaMsg" role="status"></p>
       <h3>Acerca de</h3>
       <div class="ajabout"><img src="iconos/icon-192.png" alt=""><div><b>Atlas</b><br><span class="ik-muted">Versión ${VERSION}</span></div></div>
       <p>Creada por <b>Adela Moreno Vega</b> y <b>Carlos Moreno Otto</b>.</p>
@@ -104,6 +155,7 @@
       <p class="ik-muted"><b>América:</b> Natural Earth (dominio público), sin Hawái; Groenlandia, Guayana Francesa, Puerto Rico y las Malvinas, de fondo. Regiones: geoesquema de la ONU (M49), con México en América Central. Bolivia: capital constitucional Sucre (el Gobierno está en La Paz).</p>
       <p class="ik-muted"><b>Asia, África y Oceanía:</b> Natural Earth (dominio público), con Somalilandia dentro de Somalia; Taiwán, el Sáhara Occidental y los territorios no independientes, de fondo. Regiones: geoesquema de la ONU (M49). Israel y Palestina no salen en Capitales porque su capital está en disputa. Guinea Ecuatorial: Ciudad de la Paz, capital desde enero de 2026.</p>
       <p class="ik-muted"><b>Océanos y mares:</b> Natural Earth 1:50m (dominio público), con los mares pequeños que no se preguntan unidos al océano o mar del que forman parte; estrechos y canales, con un punto.</p>
+      <p class="ik-muted"><b>Ríos y montañas del mundo:</b> ríos, desiertos y mesetas, de Natural Earth (dominio público); las cordilleras y el río San Lorenzo tienen un trazado aproximado, dibujado para la app. Altitudes de los picos: las más usadas; pueden variar unos metros según la medición.</p>
       <p class="ik-muted"><b>Banderas de los países:</b> flag-icons, de Panayiotis Lipiridis (licencia MIT).</p>
       <h3>Aviso</h3>
       <p class="ik-muted">Esta app es una ayuda para repasar y puede contener errores. <b>En caso de error o duda, la fuente fiable es el material oficial de la asignatura</b> (libro de texto y apuntes del profesorado).</p>
@@ -114,6 +166,9 @@
     const i = $("#ajInst"); if (i) i.onclick = () => IK.abrirInstalar();
     $("#ajBuscar").onclick = () => IK.buscar($("#ajBuscar"), $("#ajMsg"));
     $("#ajNov").onclick = () => verNovedades(null);
+    $("#ajCopia").onclick = guardarCopia;
+    $("#ajRecuperar").onclick = () => $("#ajFichero").click();
+    $("#ajFichero").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) recuperarCopia(f); };
   }
   $("#verLine").addEventListener("click", ajustes);
   // Al abrir una versión nueva por primera vez, se enseñan sus novedades (una sola vez)

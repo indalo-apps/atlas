@@ -3,28 +3,40 @@
 // (hoy, 1, 3, 7 y 14 días). Al superar la última caja se da por aprendida y sale del repaso.
 const MEM_KEY = KP + "repaso", DIA = 864e5, CAJAS = [0, 1, 3, 7, 14];
 const capOnly = () => $("#capOnly").checked;
+const VISTO_KEY = KP + "visto"; // 8.0 · última vez que se respondió cada lugar en cada juego: 1, a la primera; 0, con fallos
 function memUpdate(id, bien) {
-  if (S.mode === "explore" || S.mode === "time" || S.mode === "duel") return;
-  const all = store.get(MEM_KEY) || {}, m = all[S.mode] = all[S.mode] || {};
+  if (["explore", "time", "duel"].includes(S.mode)) return;
+  const k = modoK(), vis = store.get(VISTO_KEY) || {};
+  (vis[k] = vis[k] || {})[id] = bien ? 1 : 0; store.set(VISTO_KEY, vis);
+  const all = store.get(MEM_KEY) || {}, m = all[k] = all[k] || {};
   if (!m[id] && bien) return; // solo se siguen las que alguna vez se fallaron
+  if (bien && m[id].due > Date.now() + 60e3) return; // 8.0 · acertarla otra vez el mismo día no la hace subir de caja
   const caja = bien ? (m[id].b + 1) : 0;
   if (caja >= CAJAS.length) delete m[id];
   else m[id] = { b: caja, due: Date.now() + CAJAS[caja] * DIA };
   store.set(MEM_KEY, all);
   renderDue();
 }
-// El repaso es del último modo de práctica que se haya usado
-const PRACTICA = EU ? ["find", "name", "cap", "shape", "flag"] : ["find", "name", "cap", "gent", "shape", "flag"];
+// «sabe» (acertada a la primera y sin repaso pendiente), «repaso» (se falló y aún vuelve) o «nuevo»
+function estadoDe(k, id, mem, vis) {
+  const m = (mem || store.get(MEM_KEY) || {})[k], v = (vis || store.get(VISTO_KEY) || {})[k];
+  return m && m[id] ? "repaso" : v && v[id] === 1 ? "sabe" : v && v[id] === 0 ? "repaso" : "nuevo";
+}
+const PRACTICA = FI ? ["find", "write"] : EU ? ["find", "name", "write", "cap", "shape", "flag"] : ["find", "name", "write", "cap", "gent", "shape", "flag"];
 let ultimaPractica = PRACTICA.includes(store.get(KP + "practica")) ? store.get(KP + "practica") : "find";
-function dueIds(modo = ultimaPractica) {
-  const m = (store.get(MEM_KEY) || {})[modo] || {}, ahora = Date.now() + 60e3;
-  return Object.keys(m).filter(id => P[id] && m[id].due <= ahora).sort((a, b) => m[a].b - m[b].b);
+// 8.0 · El repaso junta lo pendiente de todos los juegos del mapa, de lo más flojo a lo más seguro
+function pendientes() {
+  const mem = store.get(MEM_KEY) || {}, ahora = Date.now() + 60e3, out = [];
+  PRACTICA.concat(EU || CA || FI ? [] : "flagca").forEach(k => Object.keys(mem[k] || {}).forEach(id => { if (P[id] && mem[k][id].due <= ahora) out.push({ m: k, id, b: mem[k][id].b }); }));
+  return out.sort((a, b) => a.b - b.b);
 }
 function renderDue() {
-  const n = dueIds().length, nombre = $("#m-" + ultimaPractica).querySelector("b").textContent;
+  const p = pendientes(), n = p.length, juegos = new Set(p.map(x => x.m)).size;
   $("#m-due").disabled = !n; $("#m-due").hidden = !n; // 5.1 · solo se ve cuando hay algo que repasar
-  $("#dueTxt").innerHTML = n ? numify(n + (n === 1 ? " pendiente" : " pendientes") + " · " + nombre) : "Nada pendiente hoy";
+  $("#dueTxt").innerHTML = n ? numify(n + (n === 1 ? " pendiente" : " pendientes") + (juegos > 1 ? " de " + juegos + " juegos" : " · " + nombreK(p[0].m))) : "Nada pendiente hoy";
+  if (typeof renderExamen === "function") renderExamen();
 }
+const nombreK = k => k === "flagca" ? "Banderas de comunidades" : $("#m-" + k).querySelector("b").textContent;
 // 4.3.2 · ¿Hay algo que una actualización no debe cortar? Una partida empezada o sus resultados en pantalla
 // (antes, al terminar, la versión nueva recargaba la app y se perdía la pantalla de resultados)
 window.atlasEnPartida = () => typeof S !== "undefined" && S.mode !== "explore" &&
@@ -32,8 +44,20 @@ window.atlasEnPartida = () => typeof S !== "undefined" && S.mode !== "explore" &
 const pending = [];
 function later(fn, ms) { pending.push(setTimeout(fn, ms)); }
 // 5.1 · Las preguntas de un juego en la zona elegida (también sirve para decir cuántas son antes de empezar)
+const largo = () => { const n = store.get("atlas:largo"); return n === 0 || n === 20 ? n : 10; };
+const conLargo = modo => PRACTICA.includes(modo) && largo() > 0;
+// 8.0 · Partidas de 10 o 20: hasta un tercio de lo que está en repaso, luego lo que no se ha visto y, si falta, lo ya sabido
+function elegir(ids, modo, n) {
+  if (ids.length <= n) return ids;
+  const k = modo === "flag" && flagCa() ? "flagca" : modo, mem = store.get(MEM_KEY), vis = store.get(VISTO_KEY), g = { repaso: [], nuevo: [], sabe: [] };
+  shuffle(ids.slice()).forEach(id => g[estadoDe(k, id, mem, vis)].push(id));
+  const flojas = g.repaso.splice(0, Math.ceil(n / 3));
+  return flojas.concat(g.nuevo, g.sabe, g.repaso).slice(0, n);
+}
 function preguntasDe(modo, onlyIds) {
-  let pool = poolFor(S.region), base = (onlyIds || pool).slice(), capAviso = false, gentAviso = false, shapeAviso = false;
+  let pool = poolFor(S.region);
+  if (onlyIds) pool = pool.concat(onlyIds.filter(id => !pool.includes(id))); // lo que se repasa siempre se puede tocar, aunque esté quitado («Sin países pequeños») o en otra zona
+  let base = (onlyIds || pool).slice(), capAviso = false, gentAviso = false, shapeAviso = false;
   if (modo === "gent") { // Las dos provincias de Canarias no tienen gentilicio propio: esa zona se juega con toda España
     const conG = id => (CA ? GENT_CA : GENT)[id], g = base.filter(conG);
     if (g.length) base = g; else { base = ALL.filter(conG); pool = base.slice(); gentAviso = true; }
@@ -47,33 +71,62 @@ function preguntasDe(modo, onlyIds) {
     base = shuffle(base).slice(0, rondas * 2);
     if (base.length < rondas * 2) base = base.concat(shuffle(ALL.filter(id => pool.includes(id))).slice(0, rondas * 2 - base.length));
   }
-  if (modo === "flag" && !EU) {
+  if (modo === "flag" && !EU && !onlyIds) {
     if (CA) {} else if (flagCa()) { // una provincia por comunidad (la que haga de comunidad en la pregunta)
       const vistas = {}; base = shuffle(base).filter(id => !vistas[P[id][3]] && (vistas[P[id][3]] = true));
     } else { const b2 = base.filter(id => !SIN_BANDERA.includes(id) && !NO_SE_PREGUNTA.includes(id)); if (b2.length) base = b2; }
   }
-  if (modo === "cap" && M.sinCap) { const b2 = base.filter(id => !M.sinCap.includes(id)); if (b2.length) base = b2; } // capitales en disputa: no se preguntan
+  if (modo === "cap" && M.sinCap && !onlyIds) { const b2 = base.filter(id => !M.sinCap.includes(id)); if (b2.length) base = b2; } // capitales en disputa: no se preguntan
   if (modo === "cap" && capOnly() && !onlyIds) {
     const distintas = base.filter(id => M.capIgual ? !M.capIgual.includes(id) : !P[id][2].startsWith(P[id][0]));
     if (distintas.length) base = distintas; else capAviso = true;
   }
   return { pool, base, capAviso, gentAviso, shapeAviso };
 }
-function newGame(onlyIds) {
-  if (window.atlasActualizarSiToca && window.atlasActualizarSiToca()) return; // versión nueva esperando: se estrena ya, antes de empezar
+// 8.0 · La partida se guarda a cada respuesta (una por mapa): si el móvil cierra la app, se sigue donde se estaba
+const PARTIDA_KEY = KP + "partida", CAMPOS = ["mode", "region", "pool", "queue", "qm", "results", "res", "requeued", "score", "hits", "errors", "streak", "best", "n0", "total", "rounds", "pts", "turn", "qn", "review", "mezcla", "examen", "clave"];
+function guardarPartida() {
+  if (S.mode === "explore" || S.mode === "time") return;
+  if (!Object.keys(S.results).length && !S.tries) return;
+  const p = { v: 1, t: Date.now(), ms: Date.now() - S.t0, tries: 0 };
+  CAMPOS.forEach(c => p[c] = S[c]);
+  p.queue = S.queue.slice(); if (S.qm) p.qm = S.qm.slice();
+  if (S.cur && !S.locked) { p.queue.unshift(S.cur); if (p.qm) p.qm.unshift(modoK()); p.tries = S.tries; if (S.mode === "duel") p.qn--; }
+  store.set(PARTIDA_KEY, p);
+}
+function borrarPartida() { try { localStorage.removeItem(PARTIDA_KEY); } catch (e) {} }
+function partidaGuardada() {
+  const p = store.get(PARTIDA_KEY);
+  return p && p.v === 1 && p.queue && p.queue.length && Date.now() - p.t < 30 * DIA && p.queue.every(id => P[id]) ? p : null;
+}
+function ponModo(k) { S.mode = k === "flagca" ? "flag" : k; S.fca = k === "flagca"; }
+// onlyIds: repasar esos lugares en el juego actual · items: repaso mezclado, [{m: juego, id}] · p: partida guardada
+function newGame(onlyIds, items, p) {
+  if (!p && window.atlasActualizarSiToca && window.atlasActualizarSiToca()) return; // versión nueva esperando: se estrena ya, antes de empezar
   clearInterval(S.timer);
   pending.splice(0).forEach(clearTimeout); // lo que quedara de la partida anterior (pasar de pregunta, mensajes)
   $("#toasts").innerHTML = "";
   clearMarks();
-  const q = preguntasDe(S.mode, onlyIds);
+  S.esperando = false; $("#sig").hidden = true; $("#skip2").classList.replace("primary", "ghost"); document.body.classList.remove("con-respuesta");
+  if (S.zonaAntes && !p) { S.region = S.zonaAntes; sel.value = S.region; } // tras un repaso se vuelve a la zona que había
+  S.zonaAntes = null;
+  S.mezcla = !!items; S.examen = !!(items && items.examen); S.qm = null; S.res = {};
+  if (items) { S.zonaAntes = S.region; S.region = "all"; items = shuffle(items.slice()); ponModo(items[0].m); }
+  if (p) { S.mode = p.mode; S.region = p.region; S.mezcla = p.mezcla; }
+  if (S.mode !== "explore" && !p) borrarPartida();
+  const q = items ? { pool: [...new Set(poolFor("all").concat(items.map(x => x.id)))], base: items.map(x => x.id) } : p ? { pool: p.pool, base: p.queue } : preguntasDe(S.mode, onlyIds);
   S.pool = q.pool; let base = q.base;
   const { capAviso, gentAviso, shapeAviso } = q;
-  S.queue = shuffle(base);
+  if (!onlyIds && !items && !p && conLargo(S.mode)) base = elegir(base, S.mode, largo());
+  S.queue = items ? base.slice() : shuffle(base.slice());
+  if (items) S.qm = items.map(x => x.m);
   S.total = S.n0 = S.queue.length;
+  S.clave = claveRecord();
   if (S.mode === "duel") S.rounds = Math.max(1, Math.round(S.total / 2));
   S.pts = [0, 0]; S.turn = 0; S.qn = 0;
   provAll.classed("p1 p2", false); $("#shapebox").hidden = true; $("#flagbox").hidden = true;
-  S.results = {}; S.requeued = {}; S.errors = 0; S.hits = 0; S.score = 0; S.streak = 0; S.best = 0; S.cur = null; S.review = !!onlyIds;
+  S.results = {}; S.requeued = {}; S.errors = 0; S.hits = 0; S.score = 0; S.streak = 0; S.best = 0; S.cur = null; S.review = !!onlyIds || !!items;
+  if (p) { CAMPOS.forEach(c => { if (p[c] !== undefined) S[c] = p[c]; }); if (S.mezcla) ponModo(S.qm[0]); }
   applyRegionView();
   $("#legend").hidden = true;
   $("#endcard").hidden = true;
@@ -82,8 +135,8 @@ function newGame(onlyIds) {
   document.body.classList.toggle("mode-explore", explore);
   if (typeof onResize === "function") onResize();
   if (typeof renderCuantas === "function") renderCuantas();
-  if (explore) { $("#i-name").textContent = tx("Toca una provincia", "Toca un país"); $("#i-cap").textContent = "—"; $("#i-ccaa").textContent = "—"; $("#i-flag").hidden = true; $("#i-fnote").hidden = true; return; }
-  S.t0 = Date.now();
+  if (explore) { reservarFicha(); fichaVacia(); return; }
+  S.t0 = Date.now() - (p ? p.ms : 0);
   const timed = S.mode === "time";
   const duel = S.mode === "duel";
   $("#clock").hidden = !timed; $("#turn").hidden = !duel;
@@ -94,7 +147,10 @@ function newGame(onlyIds) {
   $(".bigscore").hidden = duel; $("#e-share").hidden = duel;
   $("#t-ok").parentNode.classList.toggle("duel1", duel); $("#t-bad").parentNode.classList.toggle("duel2", duel);
   if (timed) cuentaAtras(); // 5 · 3, 2, 1 antes de que empiece a correr el reloj
-  else next();
+  else {
+    next();
+    if (p) { S.tries = p.tries || 0; Object.keys(S.results).forEach(id => { if (S.results[id] !== "bad") cls(id, "done-ok"); }); renderStats(); }
+  }
   explicar();
   if (shapeAviso) toast(null, "Las islas de esta zona son tan pequeñas que no tienen silueta: juegas con todo el mapa", "warn", 3600);
   if (gentAviso) toast(null, "Las provincias de Canarias no tienen gentilicio propio: juegas con toda España", "warn", 3600);
@@ -102,7 +158,29 @@ function newGame(onlyIds) {
   renderDue();
 }
 
+// 8.0 · Récord: aparte para cada juego, zona, número de preguntas y con o sin países pequeños
+function claveRecord() {
+  return KP + S.mode + (S.mode === "cap" && capOnly() ? "-distintas" : "") + (FCA() ? "-comunidades" : "") + (sinPeq() ? "-sinpeq" : "") + (conLargo(S.mode) && S.n0 === largo() ? "-" + largo() : "") + ":" + S.region;
+}
+// 8.0 · Tras responder: con acierto pasa sola (con tiempo para leer); con fallo espera a «Siguiente»
+function seguir(ms) {
+  S.esperando = performance.now(); $("#sig").hidden = false; $("#skip2").textContent = "Siguiente"; $("#skip2").classList.replace("ghost", "primary");
+  document.body.classList.add("con-respuesta");
+  const r = $("#resp"), st = $("#stage").getBoundingClientRect(), b = byId[S.cur] && (dotById[S.cur] || byId[S.cur]).getBoundingClientRect();
+  r.classList.toggle("arriba", !!b && b.top + b.height / 2 > st.top + st.height * 0.55); // que no tape el sitio
+  guardarPartida();
+  if (ms) later(next, ms);
+}
+const leer = txt => Math.min(4200, Math.max(1500, 700 + String(txt).length * 38));
+$("#sig").addEventListener("click", () => { if (S.esperando) next(); });
+document.addEventListener("keydown", e => { // Intro también pasa a la siguiente (no la misma pulsación con la que se ha respondido)
+  if (e.key !== "Enter" || !S.esperando || performance.now() - S.esperando < 350 || (e.target.closest && e.target.closest("button, a, input, select"))) return;
+  e.preventDefault(); next();
+});
 function next() {
+  pending.splice(0).forEach(clearTimeout);
+  S.esperando = false; $("#sig").hidden = true; $("#skip2").classList.replace("primary", "ghost"); document.body.classList.remove("con-respuesta");
+  if (S.zoomAuto) { S.zoomAuto = false; zoomReset(); }
   gLbl.selectAll("*").remove(); gHint.selectAll("*").remove();
   provAll.classed("target selected flash-bad flash-ok reveal", false);
   if (S.mode === "time" && !S.queue.length) { // contrarreloj: se baraja otra vez, sin repetir la última
@@ -111,11 +189,12 @@ function next() {
   }
   if (!S.queue.length) return finish();
   S.cur = S.queue.shift(); S.tries = 0; S.locked = false;
+  if (S.mezcla) { ponModo(S.qm.shift()); renderTopTabs(); $("#skip").textContent = "Ver respuesta"; }
   const [nm, alt, cap, ccaa] = P[S.cur];
   $("#feedback").textContent = ""; $("#feedback").className = "feedback";
   $("#options").hidden = !OPT_MODES.includes(S.mode);
   $("#shapebox").hidden = S.mode !== "shape";
-  $("#flagbox").hidden = S.mode !== "flag";
+  $("#flagbox").hidden = S.mode !== "flag"; $("#escribe").hidden = S.mode !== "write";
   const seeking = ["find", "cap", "time", "gent", "duel"].includes(S.mode);
   $("#qcard").classList.toggle("seeking", seeking); $("#qcard").classList.toggle("capmode", S.mode === "cap");
   if (S.mode === "duel") {
@@ -142,7 +221,6 @@ function next() {
     buildOptions();
   } else if (S.mode === "flag") {
     $("#prompt").textContent = tx(FCA() ? "¿De qué comunidad es esta bandera?" : "¿De qué provincia es esta bandera?", "¿De qué país es esta bandera?");
-    $("#flagbox p").textContent = $("#prompt").textContent; // debajo de la bandera, la misma pregunta (antes decía siempre «país»)
     $("#target").textContent = "¿?";
     $("#sub").textContent = "";
     $("#flagImg").src = flagSrc(S.cur);
@@ -160,22 +238,26 @@ function next() {
     $("#prompt").textContent = tx("¿Qué provincia está marcada?", "¿Qué país está marcado?");
     $("#target").textContent = "¿?";
     $("#sub").textContent = "";
+    if (S.mode === "write") prepararEscribir();
     cls(S.cur, "target");
     const rc = C(S.cur);
-    gHint.append("circle").attr("class", "ring").attr("cx", rc[0]).attr("cy", rc[1]).attr("r", HOME[2] * 0.04);
-    buildOptions();
+    gHint.append("circle").attr("class", "ring").attr("cx", rc[0]).attr("cy", rc[1]).attr("r", HOME[2] * 0.04 / Math.sqrt(curK));
+    if (S.mode === "name") buildOptions();
+    if (curK > 1.01) irA(S.cur);
   }
+  $("#target").hidden = $("#target").textContent === "¿?"; // 8.0 · si no hay nombre que enseñar, no se pone «¿?»
+  $("#qcard").classList.toggle("sola", $("#target").hidden);
   if (S.mode !== "duel") $("#target").style.background = "";
   const tg = $("#target"); tg.classList.remove("swap"); void tg.offsetWidth; tg.classList.add("swap");
   $("#skip2").textContent = S.mode === "time" ? "Saltar" : S.mode === "duel" ? "Pasar" : "Ver respuesta";
-  const n = hechas() + 1;
+  const n = hechas() + 1; guardarPartida();
   if (S.mode === "time") { announce("Encuentra " + nm); renderStats(); return; }
   if (S.mode === "duel") { announce("Turno de " + jug(S.turn) + ". Encuentra " + nm); renderStats(); return; }
   if (S.mode === "gent") { announce("¿Dónde viven los " + S.gentTxt + "?"); renderStats(); return; }
   if (S.mode === "shape") { announce(tx("¿Qué provincia", "¿Qué país") + " tiene esta forma? Opciones con las teclas 1 a 4."); renderStats(); return; }
   if (S.mode === "flag") { announce($("#prompt").textContent + " Bandera " + bandera(S.cur) + ". Opciones con las teclas 1 a 4."); renderStats(); return; }
   announce("Pregunta " + Math.min(n, S.n0) + " de " + S.n0 + ". " + (S.mode === "find" ? "Encuentra " + nm :
-    S.mode === "cap" ? tx("¿En qué provincia está ", "¿En qué país está ") + cap + "?" : tx("¿Qué provincia está marcada?", "¿Qué país está marcado?") + " Opciones con las teclas 1 a 4."));
+    S.mode === "cap" ? tx("¿En qué provincia está ", "¿En qué país está ") + cap + "?" : tx("¿Qué provincia está marcada?", "¿Qué país está marcado?") + (S.mode === "write" ? " Escribe su nombre." : " Opciones con las teclas 1 a 4.")));
   renderStats();
 }
 
@@ -245,10 +327,11 @@ function empezarReloj() {
 function explicar() {
   const k = "atlas:howto:" + S.mode, veces = store.get(k) || 0, el = $("#howto");
   el.hidden = true;
-  if (S.mode === "explore" || veces >= 3) return;
+  if (S.mode === "explore" || S.mezcla || veces >= 3) return;
   const lo = U.art === "el" ? "lo" : "la", cur = S.cur && P[S.cur];
   const t = {
     find: "toca en el mapa " + U.art + " " + U.uno + " que te pedimos" + (cur ? " (ahora, " + cur[0] + ")" : "") + ". Si no " + lo + " encuentras, pulsa «Ver respuesta».",
+    write: "mira " + U.art + " " + U.uno + " marcad" + (U.art === "el" ? "o" : "a") + " en el mapa y escribe su nombre. No importan las mayúsculas ni las tildes.",
     name: "mira " + U.art + " " + U.uno + " marcad" + (U.art === "el" ? "o" : "a") + " en el mapa y elige su nombre en los botones de abajo.",
     cap: "te decimos una capital" + (cur ? " (ahora, " + cur[2] + ")" : "") + " y tocas su " + U.uno + " en el mapa.",
     gent: "te decimos cómo se llaman sus habitantes" + (S.gentTxt ? " (ahora, «" + S.gentTxt + "»)" : "") + " y tocas su " + U.uno + " en el mapa.",

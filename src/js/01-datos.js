@@ -92,6 +92,7 @@ const PAL_PROV = { uno: "provincia", unos: "provincias", Uno: "Provincia", art: 
 const PAL_COM = { uno: "comunidad", unos: "comunidades", Uno: "Comunidad", art: "la", busca: "Encuéntrala", toca: "Toca la comunidad" };
 const PAL_FIS = { uno: "lugar", unos: "lugares", Uno: "Lugar", art: "el", busca: "Encuéntralo", toca: "Toca el río, la sierra o el cabo" };
 const PAL_MAR = { uno: "lugar", unos: "lugares", Uno: "Lugar", art: "el", busca: "Encuéntralo", toca: "Toca el océano, el mar o el estrecho" };
+const PAL_MON = { uno: "lugar", unos: "lugares", Uno: "Lugar", art: "el", busca: "Encuéntralo", toca: "Toca el río, la cordillera o el pico" };
 const PAL_PAIS = { uno: "país", unos: "países", Uno: "País", art: "el", busca: "Encuéntralo", toca: "Toca el país" };
 // Las fichas de cada mapa están en src/js/fichas/ (una por mapa); aquí solo se declara dónde se guardan
 const FICHAS = {};

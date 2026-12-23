@@ -4,7 +4,7 @@ import asyncio
 import sys
 from playwright.async_api import async_playwright
 
-MAPAS = ["provincias", "comunidades", "fisico", "mundo", "europa", "america", "asia", "africa", "oceania"]
+MAPAS = ["provincias", "comunidades", "fisico", "mundo", "montes", "europa", "america", "asia", "africa", "oceania"]
 
 
 async def main():

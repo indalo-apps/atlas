@@ -2,6 +2,18 @@
 
 Las mismas que enseña la app al actualizarse (salen de `NOVEDADES`, en `src/js/ajustes.js`). La app empezó como «Atlas de Provincias»; Europa llegó en la 3.7, América en la 3.8, Asia, África y Oceanía en la 3.9, las comunidades autónomas en la 4.2 (cuando pasó a llamarse Atlas), Ríos y relieve en la 6.0 y Océanos y mares en la 7.0.
 
+## 8.0
+- 💡 En el móvil y la tableta ya se ve la explicación al responder. Tras un fallo, tú decides cuándo pasar a la siguiente
+- 📊 Mi progreso: el mapa pintado con lo que ya te sabes, lo que está en repaso y lo que falta
+- ✍️ Juego nuevo, Escríbelo: ves el lugar marcado y escribes su nombre
+- 📅 Preparar un examen: di qué entra y qué día es, y la app reparte el repaso
+- 🏔️ Mapa nuevo: ríos, cordilleras, picos y desiertos del mundo
+- 🔟 Partidas de 10, 20 o todas las preguntas; y si cierras la app, la partida te espera
+- 🔎 Buscador en Explorar, en todos los mapas
+- 🔁 El Repaso del día junta todos los juegos
+- 💾 Copia de tu progreso, en Ajustes
+- 🛠️ Pedir la respuesta ya no puntúa como saberla, las banderas funcionan sin conexión y las islas pequeñas se tocan mejor
+
 ## 7.4
 - 🗂️ Elegir el mapa, más ordenado: dos grupos, España (Provincias, Comunidades, Ríos y relieve) y El mundo (los cinco continentes y Océanos y mares)
 - 🎯 Juegos en tres grupos: Aprender, Practicar y Retos

@@ -1,26 +1,15 @@
 // ---------- 3.3 · Inicio en el móvil: copia del mapa con la zona elegida ----------
 const mqHome = matchMedia("(max-width: 599px) and (min-height: 521px)");
-function pintarMiniMapa() {
-  const box = $("#miniMap");
-  if (!mqHome.matches || !document.body.classList.contains("sheet-open")) { box.textContent = ""; return; }
+// 8.0 · La portada ya no lleva copia del mapa (Explorar está justo debajo); la misma copia sirve para «Mi progreso»
+function copiaMapa(box) {
   const c = svg.node().cloneNode(true);
-  c.removeAttribute("id"); c.removeAttribute("tabindex"); c.removeAttribute("role"); c.removeAttribute("aria-label"); c.removeAttribute("aria-roledescription");
-  c.setAttribute("aria-hidden", "true"); c.setAttribute("focusable", "false");
-  c.querySelectorAll(".kfocus,.hit,.miss,.flash").forEach(e => e.classList.remove("kfocus", "hit", "miss", "flash"));
-  const chip = document.createElement("span"); chip.className = "mm-chip";
-  chip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.2 15.2L20.5 20.5"/></svg>Toca para explorar el mapa<span class="sr-only"> (sin preguntas)</span>';
-  box.replaceChildren(c, chip);
-  // Encuadra las provincias de la zona, medidas sobre la propia copia
-  try {
-    const m = c.getScreenCTM().inverse(); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    c.querySelectorAll(".prov:not(.off):not(.nogame)").forEach(el => {
-      const r = el.getBoundingClientRect(); if (!r.width) return;
-      const a = new DOMPoint(r.left, r.top).matrixTransform(m), b = new DOMPoint(r.right, r.bottom).matrixTransform(m);
-      x0 = Math.min(x0, a.x); y0 = Math.min(y0, a.y); x1 = Math.max(x1, b.x); y1 = Math.max(y1, b.y);
-    });
-    if (isFinite(x0)) { const px = (x1 - x0) * 0.05, py = (y1 - y0) * 0.05; c.setAttribute("viewBox", [x0 - px, y0 - py, x1 - x0 + 2 * px, y1 - y0 + 2 * py].join(" ")); c.setAttribute("preserveAspectRatio", "xMidYMid meet");
-      box.style.height = Math.round(Math.min(280, Math.max(170, box.clientWidth * (y1 - y0) / (x1 - x0)))) + "px"; }
-  } catch (e) {}
+  ["id", "tabindex", "role", "aria-label", "aria-roledescription", "style"].forEach(a => c.removeAttribute(a));
+  c.setAttribute("aria-hidden", "true"); c.setAttribute("focusable", "false"); c.classList.remove("zoomed");
+  c.querySelectorAll("defs, .linea-hit, .marker, .hintline, .ring, .ripple, .lbl").forEach(e => e.remove());
+  c.querySelectorAll(".prov").forEach(e => e.classList.remove("kfocus", "selected", "target", "flash-bad", "flash-ok", "reveal", "done-ok", "r-ok", "r-meh", "r-bad", "p1", "p2", "off", "pop"));
+  const g = c.querySelector(":scope > g"); if (g) g.removeAttribute("transform");
+  c.setAttribute("viewBox", HOME.join(" ")); c.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  box.replaceChildren(c); return c;
 }
 
 // ---------- 5.1 · Sin pestañas: una sola lista de juegos, de fácil a difícil, y un botón grande para empezar ----------
@@ -28,9 +17,9 @@ function pintarMiniMapa() {
 const nombreJuego = m => { const b = $('.modes button[data-mode="' + m + '"]'); return b ? b.querySelector("b").textContent : ""; };
 function cuantas(m) {
   if (m === "time") return "60 segundos";
-  const n = preguntasDe(m).base.length;
+  const tot = preguntasDe(m).base.length, n = conLargo(m) ? Math.min(largo(), tot) : tot;
   if (m === "duel") { const r = Math.max(1, Math.round(n / 2)); return r + (r === 1 ? " ronda" : " rondas") + " cada uno"; }
-  return n + " " + (n === 1 ? U.uno : U.unos);
+  return n < tot ? n + " de " + tot : n + " " + (n === 1 ? U.uno : U.unos);
 }
 // 3 · Cuántas preguntas tiene cada juego, a la vista antes de empezar
 function renderCuantas() {
@@ -38,19 +27,53 @@ function renderCuantas() {
     const m = d.parentNode.dataset.mode;
     if (d.dataset.base === undefined) d.dataset.base = d.textContent;
     if (m === "time") return; // «60 segundos» ya va en su descripción
-    d.textContent = (d.dataset.base ? d.dataset.base + " · " : "") + cuantas(m);
+    d.textContent = d.dataset.base; const e = document.createElement("em"); e.textContent = (d.dataset.base ? " · " : "") + cuantas(m); if (m === "duel") e.className = "fija"; d.appendChild(e);
   });
   const g = S.mode;
   $("#startBtn .sb-txt b").textContent = g === "explore" ? "Explorar el mapa" : "Empezar a jugar";
   $("#startTxt").textContent = nombreJuego(g) + " · " + ZN(S.region) + " · " + (g === "explore" ? "Sin preguntas" : cuantas(g));
 }
-function empezarJuego(m) {
-  const b = $('.modes button[data-mode="' + m + '"]');
-  if (b) b.click();
+function empezarJuego(m) { // el botón grande empieza sin más: usa las últimas opciones
+  if (m === S.mode && enCurso() && !S.mezcla) return closeSheet();
+  if (m === "explore") { elegirModo(m); return closeSheet(); }
+  conPermiso(() => { elegirModo(m); cerrarOpciones(); closeSheet(); });
+}
+// 8.0 · Cuántas preguntas tiene cada partida
+function renderLargo() { document.querySelectorAll(".largo button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.largo === largo())); }
+document.querySelectorAll(".largo button").forEach(b => b.addEventListener("click", () => {
+  store.set("atlas:largo", +b.dataset.largo); renderLargo();
+  if (!enCurso() && PRACTICA.includes(S.mode)) newGame(); else renderCuantas();
+  announce(+b.dataset.largo ? "Partidas de " + b.dataset.largo + " preguntas" : "Partidas con todas las preguntas");
+}));
+renderLargo();
+// 8.0 · Opciones del juego antes de empezar (en el móvil; en el ordenador están en la columna)
+function colocarOpciones() { const o = $("#modeOpts"); if (mqMobile.matches) $("#optBody").appendChild(o); else document.querySelector("#setcard .menufoot").before(o); }
+let optFoco = null;
+function abrirOpciones() {
+  optFoco = document.activeElement;
+  $("#osTitle").textContent = nombreJuego(S.mode); $("#optSheet").hidden = false; $("#zoneBackdrop").hidden = false;
+  setTimeout(() => $("#optGo").focus({ preventScroll: true }), 60);
+}
+function cerrarOpciones() {
+  if ($("#optSheet").hidden) return false;
+  $("#optSheet").hidden = true; $("#zoneBackdrop").hidden = true;
+  if (optFoco && optFoco.focus) optFoco.focus({ preventScroll: true });
+  return true;
+}
+$("#optClose").addEventListener("click", cerrarOpciones);
+$("#optGo").addEventListener("click", () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); cerrarOpciones(); closeSheet(); });
+$("#optSheet").addEventListener("keydown", e => atrapaFoco(e, $("#optSheet")));
+function atrapaFoco(e, caja) {
+  if (e.key !== "Tab") return;
+  const f = [...caja.querySelectorAll("button, input, select, a[href]")].filter(x => x.offsetParent !== null && !x.disabled), a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+  else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+}
+// Si el grupo tiene un número impar de juegos a la vista, el último ocupa la fila entera
+function cuadrarRejillas() {
+  document.querySelectorAll(".modes.lista").forEach(g => { const v = [...g.children].filter(b => !b.hidden && !b.classList.contains("duecard")); v.forEach((b, i) => b.classList.toggle("impar", v.length % 2 === 1 && i === v.length - 1)); });
 }
 $("#startBtn").addEventListener("click", () => empezarJuego(S.mode));
-// 11 · El mapa de la portada se puede tocar: lleva a Explorar
-$("#miniMap").addEventListener("click", () => empezarJuego("explore"));
 
 // ---------- 3.2 · Zona arriba, con su propia ventana para elegirla ----------
 const zoneName = ZN;
@@ -77,7 +100,7 @@ REGIONS.forEach(([v]) => {
 });
 let zonaPendiente = null;
 function cambiarZona(v) {
-  sel.value = v; sel.dispatchEvent(new Event("change")); setTimeout(pintarMiniMapa, 50); setTimeout(pintarMiniMapa, 900);
+  sel.value = v; sel.dispatchEvent(new Event("change"));
   closeZones();
 }
 function resetConfirm() { zonaPendiente = null; $("#zoneConfirm").hidden = true; $("#zoneGrid").hidden = false; $("#zoneDone").hidden = false; }
@@ -112,15 +135,13 @@ if (EU) {
     store.set(KP + "sinPeq", e.target.checked);
     $("#zoneGrid").querySelectorAll("button").forEach(b => b.querySelector(".zc").textContent = zoneCount(b.dataset.zone));
     if (!enCurso()) newGame(); else renderCuantas();
-    setTimeout(pintarMiniMapa, 50);
     announce(e.target.checked ? "Sin países pequeños." : "Con todos los países.");
   });
 }
-$("#setcard").addEventListener("transitionend", e => { if (e.target.id === "setcard" && e.propertyName === "transform") pintarMiniMapa(); });
 $("#tbZone").addEventListener("click", openZones);
 // Barra superior de la partida: «Inicio» vuelve a la pantalla de inicio; al lado, el modo en que estás
 $("#tbHome").addEventListener("click", () => openSheet(false));
-function renderTopTabs() { $("#tbMode").textContent = nombreJuego(S.mode); }
+function renderTopTabs() { $("#tbMode").textContent = S.mezcla ? (S.examen ? "Examen" : "Repaso") : nombreJuego(S.mode); }
 // ---------- 3.6 · Partida a medias: tarjeta «Seguir», progreso en su modo y «Empezar de nuevo» con aviso ----------
 function progreso() {
   const n = Object.keys(S.results).length;
@@ -130,36 +151,48 @@ function progreso() {
   return { txt: done + "/" + S.n0, f: S.n0 ? done / S.n0 : 0, n };
 }
 function renderResume() {
-  const on = enCurso();
+  const on = enCurso(), g = on ? null : partidaGuardada(); // 8.0 · también la que se quedó guardada al cerrar la app o al ponerse a explorar
   document.querySelectorAll(".modes .prog").forEach(e => e.remove());
-  $("#resumeCard").hidden = !on || !mqMobile.matches;
-  $("#startBtn").hidden = on && mqMobile.matches; // con una partida a medias, manda «Seguir con tu partida»
+  $("#resumeCard").hidden = !g && (!on || !mqMobile.matches);
+  $("#startBtn").hidden = !!g || on && mqMobile.matches; // con una partida a medias, manda «Seguir con tu partida»
   $("#restartLink").hidden = !on || !mqMobile.matches || mqHome.matches; // en el móvil vertical ya está en la barra de arriba
+  if (g) {
+    $("#resumeTxt").textContent = (g.mezcla ? "Repaso" : nombreJuego(g.mode)) + " · " + zoneName(g.region) + " · " + (g.mode === "duel" ? "Ronda " + Math.max(1, Math.ceil(g.qn / 2)) + " de " + g.rounds : hechasDe(g));
+    $("#resumeBar").style.width = Math.round((1 - g.queue.length / Math.max(1, g.total)) * 100) + "%";
+    $("#resumeCard").setAttribute("aria-label", "Seguir con tu partida: " + $("#resumeTxt").textContent);
+    return;
+  }
   if (!on) return;
-  const p = progreso(), b = $('.modes button[data-mode="' + S.mode + '"]'), modo = b ? b.querySelector("b").textContent : "";
+  const p = progreso(), b = S.mezcla ? null : $('.modes button[data-mode="' + S.mode + '"]'), modo = S.mezcla ? "Repaso" : b ? b.querySelector("b").textContent : "";
   $("#resumeTxt").textContent = modo + " · " + zoneName(S.region) + " · " + p.txt;
   $("#resumeBar").style.width = Math.round(p.f * 100) + "%";
   $("#resumeCard").setAttribute("aria-label", "Seguir con tu partida: " + $("#resumeTxt").textContent);
   if (b) { const t = document.createElement("span"); t.className = "prog"; t.textContent = p.txt + " · Seguir"; b.appendChild(t); }
 }
-$("#resumeCard").addEventListener("click", () => closeSheet());
+$("#resumeCard").addEventListener("click", seguirPartida);
 function pedirReinicio() {
   if (!enCurso()) { newGame(); closeSheet(); return; }
   const p = progreso(), b = $('.modes button[data-mode="' + S.mode + '"]');
   IK.hoja(`<div class="aj"><h2>¿Empezar de nuevo?</h2><p>Perderás lo que llevas en esta partida: <b id="rsInfo"></b>.</p>
     <div class="ajrow"><button class="ik-btn ik-ghost" data-ik="cerrar">Seguir jugando</button><button class="ik-btn" id="rsYes">Empezar de nuevo</button></div></div>`, "Empezar de nuevo");
   $("#rsInfo").textContent = (b ? b.querySelector("b").textContent + ", " : "") + zoneName(S.region) + ", " + p.txt;
-  $("#rsYes").onclick = () => { IK.cerrar(); newGame(); closeSheet(); };
+  $("#rsYes").onclick = () => { IK.cerrar(); reempezar(); closeSheet(); };
 }
 $("#tbRestart").addEventListener("click", pedirReinicio);
 $("#restartLink").addEventListener("click", pedirReinicio);
-$("#duelGo").addEventListener("click", () => { closeSheet(); });
+// Empezar de nuevo: si era un repaso mezclado, el mismo repaso
+function reempezar() {
+  if (!S.mezcla) return newGame();
+  const it = [...new Set(Object.keys(S.res).concat(S.queue.map((id, i) => S.qm[i] + ":" + id), S.cur ? [K()] : []))].map(k => ({ m: k.slice(0, k.indexOf(":")), id: k.slice(k.indexOf(":") + 1) }));
+  it.examen = S.examen; if (S.zonaAntes) { S.region = S.zonaAntes; S.zonaAntes = null; }
+  newGame(null, it);
+}
 
 // ¿Hay una partida empezada (con alguna respuesta) que se perdería?
 function enCurso() { return S.mode !== "explore" && !!S.cur && (Object.keys(S.results).length > 0 || S.tries > 0); }
 $("#zoneClose").addEventListener("click", closeZones);
 $("#zoneDone").addEventListener("click", closeZones);
-$("#zoneBackdrop").addEventListener("click", closeZones);
+$("#zoneBackdrop").addEventListener("click", () => { closeZones(); cerrarOpciones(); });
 // La ventana retiene el foco con el tabulador
 $("#zoneSheet").addEventListener("keydown", e => {
   if (e.key !== "Tab") return;
@@ -168,7 +201,7 @@ $("#zoneSheet").addEventListener("keydown", e => {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
 $("#skip").addEventListener("click", () => { if (S.mode === "time") return skipTimed(); if (S.mode === "duel") { if (!S.locked && S.cur) answerDuel(null); return; } if (!S.locked && S.cur) reveal(); });
-$("#restart").addEventListener("click", () => newGame());
+$("#restart").addEventListener("click", reempezar);
 $("#e-again").addEventListener("click", () => newGame());
 document.addEventListener("keydown", e => {
   if (!OPT_MODES.includes(S.mode) || ["SELECT", "INPUT"].includes(e.target.tagName)) return;

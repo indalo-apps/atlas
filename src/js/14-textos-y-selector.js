@@ -3,7 +3,7 @@
 const U = M.pal;
 $(".brand").innerHTML = M.brand;
 $("#m-find").querySelector("b").textContent = U.busca; $("#m-find").querySelector("span").textContent = U.toca;
-$("#shapeSvg").setAttribute("aria-label", "Silueta de " + (U.art === "el" ? "un " : "una ") + U.uno); $("#shapebox p").textContent = "¿Qué " + U.uno + " tiene esta forma?";
+$("#shapeSvg").setAttribute("aria-label", "Silueta de " + (U.art === "el" ? "un " : "una ") + U.uno);
 $("#i-eyebrow").textContent = U.Uno;
 $(".tally").setAttribute("aria-label", "Resultado por " + U.unos);
 $("#m-flag").querySelector("span").textContent = "¿De qué " + U.uno + " es?";
@@ -27,18 +27,25 @@ if (CA) {
 }
 if (FI) { // 6.0 · Ríos y relieve: solo los juegos de tocar en el mapa
   ["#m-name", "#m-cap", "#m-gent", "#m-shape", "#m-flag"].forEach(s => $(s).hidden = true);
-  $(".mapwrap").setAttribute("aria-label", MU ? "Mapa de los océanos y mares del mundo" : "Mapa de ríos y relieve de España");
-  $("#map").setAttribute("aria-label", (MU ? "Mapa del mundo con sus océanos, mares, golfos, estrechos y canales." : "Mapa de ríos, montañas, picos, costas e islas de España.") + " Flechas para moverte entre lugares, Intro para elegir, más y menos para acercar o alejar.");
+  $(".mapwrap").setAttribute("aria-label", MO ? "Mapa de los ríos y montañas del mundo" : MU ? "Mapa de los océanos y mares del mundo" : "Mapa de ríos y relieve de España");
+  $("#map").setAttribute("aria-label", (MO ? "Mapa del mundo con sus ríos, cordilleras, picos y desiertos." : MU ? "Mapa del mundo con sus océanos, mares, golfos, estrechos y canales." : "Mapa de ríos, montañas, picos, costas e islas de España.") + " Flechas para moverte entre lugares, Intro para elegir, más y menos para acercar o alejar.");
   $("#i-cap-l").textContent = "Datos"; $("#i-ccaa-l").textContent = "Grupo";
-  $("#infocard .note").textContent = "Pasa el ratón o toca el mapa para ver cada " + (MU ? "océano, mar, golfo o estrecho" : "río, sierra, pico, cabo o isla") + ". Cuando quieras, pulsa «Empezar a jugar».";
+  $("#infocard .note").textContent = "Pasa el ratón o toca el mapa para ver cada " + (MO ? "río, cordillera, pico o desierto" : MU ? "océano, mar, golfo o estrecho" : "río, sierra, pico, cabo o isla") + ". Cuando quieras, pulsa «Empezar a jugar».";
   $(".zs-note").textContent = "Vale para todos los juegos y se recuerda para la próxima vez. El número es cuántos lugares tiene.";
   $("#regionLabel").textContent = $("#regionChip").textContent = M.toda;
 } else $("#m-flag").hidden = false;
-// Las banderas del mapa se guardan en el móvil para poder jugar sin conexión
-if (!FI) setTimeout(() => { // (Ríos y relieve no tiene banderas)
-  const urls = EU || CA ? ALL.map(flagSrc) : ALL.filter(id => !SIN_BANDERA.includes(id)).map(flagSrc).concat(Object.values(CA_N).map(n => "banderas/es/ca-" + n + ".webp"));
-  urls.forEach(u => { try { fetch(u).catch(() => {}); } catch (e) {} });
-}, 4000);
+// 8.0 · Las banderas de TODOS los mapas se guardan en el móvil, con calma y una sola vez, para poder jugar sin conexión (lo hace sw.js)
+if ("serviceWorker" in navigator) setTimeout(() => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage("banderas")).catch(() => {}), 5000);
+// Si aun así falta una bandera (sin conexión), no se pregunta a ciegas: se pasa a la siguiente
+$("#flagImg").addEventListener("error", () => {
+  if (S.mode !== "flag" || !S.cur || S.locked || $("#flagbox").hidden) return;
+  S.locked = true; S.n0 = Math.max(0, S.n0 - 1); S.sinImg = (S.sinImg || 0) + 1;
+  if (S.sinImg > 3 || !S.queue.length && !Object.keys(S.results).length) { // no hay banderas: a otro juego
+    S.sinImg = 0; borrarPartida(); elegirModo("find"); toast(null, "Sin conexión no se pueden ver las banderas de este mapa. Mientras, juega a otra cosa", "warn", 4200); return;
+  }
+  toast(null, "Sin conexión: falta una bandera. Pasamos a la siguiente", "warn", 1800); later(next, 300);
+});
+$("#flagImg").addEventListener("load", () => { S.sinImg = 0; });
 // 7.4 · Dos grupos con título: España (provincias, comunidades, ríos y relieve) y El mundo (continentes y océanos)
 document.querySelectorAll(".mapseg button[data-mapa]").forEach(b => {
   const on = b.dataset.mapa === MAPA;
@@ -51,8 +58,8 @@ function cambiarMapa(m) {
     try { sessionStorage.setItem("atlas:scroll", String($("#setcard").scrollTop)); } catch (e) {}
     store.set("atlas:mapa", m); location.replace(location.pathname);
   };
-  if (!enCurso()) return ir();
-  IK.hoja(`<div class="aj"><h2>¿Cambiar a ${{ eu: "Europa", am: "América", as: "Asia", af: "África", oc: "Oceanía", mu: "los océanos y mares del mundo", es: "las provincias de España", ca: "las comunidades de España", fi: "los ríos y el relieve de España" }[m]}?</h2><p>Perderás lo que llevas en esta partida. Tus récords y tu repaso de cada mapa se guardan aparte.</p>
+  if (!enCurso() || S.mode !== "time") return ir(); // 8.0 · la partida se queda guardada en su mapa
+  IK.hoja(`<div class="aj"><h2>¿Cambiar de mapa?</h2><p>Perderás esta partida de Contrarreloj.</p>
     <div class="ajrow"><button class="ik-btn ik-ghost" data-ik="cerrar">Seguir jugando</button><button class="ik-btn" id="mapaYes">Cambiar de mapa</button></div></div>`, "Cambiar de mapa");
   $("#mapaYes").onclick = ir;
 }
@@ -68,11 +75,16 @@ if (savedRegion && REGIONS.some(r => r[0] === savedRegion)) { S.region = savedRe
 // 5.1 · Primera visita, en el móvil y en el ordenador por igual: se empieza explorando el mapa, con «Empezar a jugar» a la vista
 if (!savedMode) { S.mode = "explore"; pressMode("explore"); }
 renderModeExtras();
-newGame();
+const guardada = partidaGuardada(), verLugar = (() => { try { const v = sessionStorage.getItem("atlas:ver"); sessionStorage.removeItem("atlas:ver"); return v; } catch (e) { return null; } })();
+if (verLugar && P[verLugar]) { S.mode = "explore"; pressMode("explore"); renderModeExtras(); newGame(); } // se viene del buscador de otro mapa
+else if (guardada) { newGame(null, null, guardada); if (!S.mezcla) pressMode(S.mode); renderModeExtras(); }
+else newGame();
 // En el móvil en vertical la app se abre siempre en la pantalla de inicio; en el resto, solo la primera vez
 // 5.1.1 · Al abrir la app (y al cambiar de mapa, que recarga), la portada ya está puesta: sin subir desde abajo
 document.body.classList.add("arranque");
-if (mqHome.matches || (!savedMode && mqMobile.matches)) openSheet(true);
+if (verLugar && P[verLugar]) setTimeout(() => verEnMapa(verLugar), 300);
+else if (mqHome.matches || (!savedMode && mqMobile.matches)) openSheet(true);
+else renderResume();
 try {
   const y = +sessionStorage.getItem("atlas:scroll"); sessionStorage.removeItem("atlas:scroll");
   if (y) $("#setcard").scrollTop = y;

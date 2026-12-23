@@ -45,12 +45,16 @@ svg.on("keydown", e => {
 svg.on("pointerdown", () => setKFocus(null));
 
 $("#m-due").addEventListener("click", () => {
-  const ids = dueIds(); if (!ids.length) return;
-  S.mode = ultimaPractica; pressMode(S.mode); renderModeExtras();
-  S.region = "all"; sel.value = "all"; // el repaso puede incluir provincias de cualquier zona
-  closeSheet(); newGame(ids);
-  toast(null, "Repaso del día: <b>" + ids.length + "</b> " + tx("provincias", "países") + " que se te resisten", "ok", 2600);
+  const it = pendientes(); if (!it.length) return;
+  conPermiso(() => empezarMezcla(it, "Repaso del día"));
 });
+// Partida que mezcla juegos: repaso del día, lo pendiente de un examen…
+function empezarMezcla(items, titulo) {
+  const n = largo(), ex = items.examen; if (n && !ex) items = items.slice(0, Math.max(n, 10));
+  if (ex) items.examen = true;
+  newGame(null, items); closeSheet();
+  toast(null, titulo + ": <b>" + items.length + "</b> " + (items.length === 1 ? "pregunta" : "preguntas"), "ok", 2600);
+}
 $("#flagCa").checked = store.get("atlas:flagCa") === true;
 $("#flagCa").addEventListener("change", () => { store.set("atlas:flagCa", $("#flagCa").checked); if (S.mode === "flag") newGame(); else renderCuantas(); });
 $("#capOnly").checked = store.get("atlas:capOnly") !== false;
@@ -64,7 +68,7 @@ function renderModeExtras() {
   // si acabas de tocar un modo con opciones (Duelo, Capitales…), que se vean: en el móvil salían fuera de la pantalla
   if (!$("#modeOpts").hidden && document.activeElement && document.activeElement.closest && document.activeElement.closest(".modes"))
     requestAnimationFrame(() => $("#modeOpts").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
-  renderDue();
+  renderDue(); cuadrarRejillas();
 }
 ["#p1n", "#p2n"].forEach((sel, i) => {
   $(sel).value = store.get("atlas:jug" + (i + 1)) || "";

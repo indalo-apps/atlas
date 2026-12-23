@@ -27,7 +27,7 @@ jobs:
         run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Servidor local
         run: (python -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
-      - name: Partidas en los 9 mapas
+      - name: Partidas en los 10 mapas
         run: python pruebas/partidas.py
       - name: Mapas y juegos en sus grupos, sin archivos perdidos
         run: python pruebas/selector.py
@@ -37,8 +37,10 @@ jobs:
         run: python pruebas/actualizacion.py
       - name: El zoom se conserva al acertar
         run: python pruebas/zoom.py
-      - name: Ríos y relieve, y océanos y mares, se pueden tocar
+      - name: Ríos y relieve, océanos y mares y ríos y montañas se pueden tocar
         run: python pruebas/fisico.py
+      - name: Lo arreglado y lo nuevo de la 8.0
+        run: python pruebas/ocho.py
   publicar:
     needs: probar
     runs-on: ubuntu-latest

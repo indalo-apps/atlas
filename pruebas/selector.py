@@ -6,8 +6,8 @@ import asyncio
 import sys
 from playwright.async_api import async_playwright
 
-GRUPOS = {"España": ["es", "ca", "fi"], "El mundo": ["eu", "am", "as", "af", "oc", "mu"]}
-JUEGOS = {"Aprender": ["explore", None], "Practicar": ["find", "name", "cap", "gent", "flag", "shape"], "Retos": ["time", "duel"]}
+GRUPOS = {"España": ["es", "ca", "fi"], "El mundo": ["eu", "am", "as", "af", "oc", "mu", "mo"]}
+JUEGOS = {"Aprender": [None, "explore", None, None], "Practicar": ["find", "name", "write", "cap", "gent", "flag", "shape"], "Retos": ["time", "duel"]}
 
 
 async def main():

@@ -1,5 +1,5 @@
 // ---------- Imagen para compartir el resultado ----------
-const MODOS = { find: tx("Encuéntrala", "Encuéntralo"), name: "¿Cuál es?", cap: "Capitales", time: "Contrarreloj · 60 segundos", gent: "Gentilicios", shape: "Siluetas", flag: "Banderas" };
+const MODOS = { find: tx("Encuéntrala", "Encuéntralo"), name: "¿Cuál es?", write: "Escríbelo", cap: "Capitales", time: "Contrarreloj · 60 segundos", gent: "Gentilicios", shape: "Siluetas", flag: "Banderas" };
 function hexRgb(h) { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
 function mixHex(a, b, t) { const x = hexRgb(a), y = hexRgb(b); return "rgb(" + x.map((v, i) => Math.round(v * t + y[i] * (1 - t))).join(",") + ")"; }
 async function makeShareImage() {
@@ -11,9 +11,9 @@ async function makeShareImage() {
   const x = cv.getContext("2d");
   const DISP = '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif', BODY = '"Atkinson Hyperlegible", system-ui, sans-serif';
   x.fillStyle = col.bg; x.fillRect(0, 0, W, H);
-  x.fillStyle = col.ink; x.font = "800 64px " + DISP; x.fillText((MU ? "Atlas · Océanos y mares" : M.espana ? (CA ? "Atlas · Comunidades" : FI ? "Atlas · Ríos y relieve" : "Atlas · Provincias") : "Atlas de " + M.cont), 64, 112);
+  x.fillStyle = col.ink; x.font = "800 64px " + DISP; x.fillText((MO ? "Atlas · Ríos y montañas" : MU ? "Atlas · Océanos y mares" : M.espana ? (CA ? "Atlas · Comunidades" : FI ? "Atlas · Ríos y relieve" : "Atlas · Provincias") : "Atlas de " + M.cont), 64, 112);
   x.fillStyle = col.muted; x.font = "700 34px " + BODY;
-  x.fillText((MODOS[S.mode] || "") + " · " + ZN(S.region), 64, 164);
+  x.fillText((S.eraMezcla ? "Repaso" : MODOS[S.mode] || "") + " · " + ZN(S.zonaPartida || S.region), 64, 164);
   // tarjeta del mapa
   const card = [48, 200, W - 96, 800];
   x.save(); x.beginPath(); x.roundRect(...card, 28); x.fillStyle = col.sea; x.fill(); x.clip();
@@ -29,7 +29,7 @@ async function makeShareImage() {
     const p = x.createPattern(c, "repeat"); p.setTransform(new DOMMatrix().scale(1 / k)); return p;
   };
   const fills = { ok: mixHex(col.ok, col.land, .55), meh: pat(mixHex(col.warn, col.land, .4), col.warn, true), bad: pat(mixHex(col.bad, col.land, .4), col.bad, false) };
-  const stateOf = id => !S.results[id] ? null : (S.requeued[id] && S.results[id] !== "bad" ? "meh" : S.results[id]);
+  const stateOf = id => !S.results[id] ? null : S.results[id];
   const fillOf = id => { const s = stateOf(id); return s ? fills[s] : (P[id] && S.pool.includes(id) ? col.land : EU && !P[id] ? col.foreign : col.dim); };
   const withCan = (fn) => { x.save(); const tr = canT; x.translate(tr[1], tr[2]); x.scale(tr[0], tr[0]); fn(); x.restore(); };
   x.fillStyle = col.foreign; x.strokeStyle = col.line; x.lineWidth = lw(1);

@@ -8,6 +8,7 @@ JS = r"""
 () => {
   const err = [], aviso = [];
   S.mode = 'find'; pressMode('find'); S.region = 'all'; newGame(); pending.forEach(clearTimeout); pending.length = 0;
+  svg.interrupt('z'); svg.call(zoom.transform, d3.zoomIdentity); // en el móvil, el mundo se abre ampliado (8.0): aquí se mira entero
   document.body.classList.remove('sheet-open'); if (typeof closeSheet === 'function') closeSheet();
   const enPantalla = (x, y) => { const r = svg.node().getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; };
   for (const id of ALL) {
@@ -27,7 +28,7 @@ JS = r"""
       const n = bb.width > 300 ? 40 : 8; for (let i = 1; i < n; i++) for (let j = 1; j < n; j++) { const q = new DOMPoint(bb.x + bb.width * i / n, bb.y + bb.height * j / n); if (el.isPointInFill(q)) pts.push(aPantalla(el, q)); } }
     const dentro = pts.filter(q => enPantalla(q.x, q.y));
     if (!dentro.length) { err.push('fuera de la pantalla ' + id); continue; }
-    const tops = dentro.map(q => { const e = document.elementFromPoint(q.x, q.y); return e && e.getAttribute && e.getAttribute('data-id'); });
+    const tops = dentro.map(q => quienEs(q.x, q.y)); // lo mismo que decide la app al tocar (8.0)
     if (!tops.includes(id)) aviso.push(id + ' → ' + [...new Set(tops)].join(', '));
   }
   // Canarias: sus puntos e islas, dentro del recuadro
@@ -50,7 +51,7 @@ async def main():
     total = 0
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for mapa in ["fisico", "mundo"]:
+        for mapa in ["fisico", "mundo", "montes"]:
          for vp in [{"width": 1280, "height": 800}, {"width": 390, "height": 844}]:
             for tema in ["light", "dark"]:
                 pg = await b.new_page(viewport=vp, color_scheme=tema); malos = []

@@ -676,3 +676,127 @@ body.mundo .brand small, body.mundo .scale { color: var(--muted); }
 /* 7.3 · Los picos se dibujan con un halo de la tierra, para leerse sobre texturas y ríos */
 .simbolo { paint-order: stroke; }
 .simbolo:not(.s-mar) { stroke-linejoin: round; }
+
+/* ---------- 8.0 · Auditoría de la 7.4 ---------- */
+/* La letra sigue el tamaño elegido en el iPhone o el iPad (en el ordenador, la de siempre) */
+@supports (font: -apple-system-body) { @media (hover: none) and (pointer: coarse) { html { font: -apple-system-body; } } }
+body { font-size: 1rem; font-family: var(--f-body); }
+/* Ajustes, novedades y demás ventanas, con la letra de la app */
+body .ik-sheet, body .ik-banner { font-family: var(--f-body); }
+body .ik-sheet { font-size: 1rem; } body .ik-sheet h2 { font-family: var(--f-display); font-size: 1.35rem; padding-right: 48px; } body .ik-sheet h3 { font-family: var(--f-display); }
+body .ik-muted, body .ik-nota, body .ik-kbd, body .ik-ghost { font-size: 0.875rem; } body .ik-banner { font-size: 0.875rem; } body .ik-banner b { font-size: 0.95rem; } body .ik-banner .ik-btn { font-size: 0.875rem; }
+body .ik-ghost { min-height: 44px; }
+
+/* Elegir mapa: los botones se reparten el sitio y, si la letra es grande, bajan de línea en vez de montarse */
+.mapseg { display: flex; flex-wrap: wrap; }
+.mapseg button { flex: 1 1 22%; min-width: min-content; padding: 4px 6px; font-size: 0.9rem; }
+.mapseg[aria-labelledby="mapEsTit"] button { flex-basis: 30%; }
+.mapseg button svg { width: 13px; height: 13px; }
+
+/* Juegos en dos columnas en el móvil: la portada mide mucho menos */
+.modes button.impar { grid-column: 1 / -1; }
+.modes .duecard { grid-column: 1 / -1; }
+.modes.lista button svg { grid-row: 1 / span 2; }
+#m-exam.activo { border-color: var(--accent); }
+.largo { display: flex; align-items: center; gap: 6px; margin-top: -4px; }
+.largo span { flex: 1; font-size: 0.875rem; color: var(--muted); }
+.largo button { min-width: 48px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--panel); color: var(--ink); font: 700 0.9rem/1 var(--f-body); cursor: pointer; }
+.largo button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); box-shadow: inset 0 0 0 1px var(--accent); }
+@media (max-width: 860px), (max-height: 520px) {
+  #setcard .modes.lista { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.4rem), 1fr)); gap: 8px; }
+  #setcard .modes.lista button { padding: 10px; column-gap: 8px; min-height: 64px; }
+  #setcard .modes.lista button svg { width: 24px; height: 24px; }
+  #setcard .modes.lista button .dif { grid-column: 2; font-size: 0.8125rem; }
+  #setcard .modes.lista button span { font-size: 0.8125rem; line-height: 1.25; }
+}
+#optSheet .modeopts { border: 0; padding: 0; background: none; } #optSheet .modeopts .eyebrow { display: none; }
+#optSheet .check, .ex-juegos .check { min-height: 44px; align-items: center; font-size: 1rem; }
+
+/* La respuesta explicada: en el móvil, sobre el mapa (no lo mueve); en el ordenador, en la tarjeta */
+.resp { display: flex; flex-direction: column; gap: 8px; }
+.question > .resp { order: 2; } .question > .resp .feedback { margin: 0; }
+#sig { min-height: 44px; align-self: flex-start; padding: 9px 18px; }
+@media (max-width: 860px), (max-height: 520px) {
+  #stage > .resp { display: none; }
+  body.con-respuesta #stage > .resp { display: flex; flex-direction: row; align-items: center; gap: 12px; position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5; padding: 10px 12px;
+    background: var(--panel); border-radius: 14px; border: 1.5px solid var(--line); box-shadow: 0 6px 20px rgba(10, 20, 30, .22); }
+  body.con-respuesta #stage > .resp.arriba { bottom: auto; top: 8px; }
+  #stage > .resp .feedback { flex: 1; min-width: 0; min-height: 0; margin: 0; font-size: 0.95rem; line-height: 1.35; }
+  #stage > .resp #sig { align-self: center; flex: none; }
+  .legend { z-index: 3; }
+}
+body.con-respuesta #skip { visibility: hidden; }
+@media (max-width: 860px), (max-height: 520px) { #sig { display: none; } } /* en el móvil, «Siguiente» es el botón grande de abajo */
+.dif em { font-style: normal; }
+@media (max-width: 860px), (max-height: 520px) { .dif em:not(.fija) { display: none; } }
+.homebar { display: flex; flex-direction: column; gap: 10px; } .mapgrp + .mapseg { margin-top: -6px; }
+
+/* Un fallo se marca con rayas, no solo en rojo; y los botones, con ✓ y ✗ */
+.prov.flash-bad { fill: url(#hatch); stroke: var(--bad); stroke-width: 2; }
+.opt.bad::before { content: "✗ "; } .opt.ok::before { content: "✓ "; }
+
+/* La pregunta, sin «¿?»: si no hay nombre que buscar, la frase va en grande */
+.question.sola .prompt { font-family: var(--f-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; color: var(--ink); padding-right: 64px; }
+
+/* Escríbelo */
+.escribe { display: flex; gap: 8px; margin-top: 6px; }
+.escribe input { flex: 1; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); font: 700 max(1rem, 16px)/1.2 var(--f-body); }
+.escribe input:focus-visible, .busca input:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 1px; }
+.escribe .btn { min-height: 48px; }
+body.teclado { overflow: hidden; } body.teclado .app { height: var(--alto); } body.teclado #statcard, body.teclado .topbar, body.teclado .howto { display: none; }
+.prov.fis.f-rio.target, .prov.fis.f-sierra.target { stroke: var(--accent); stroke-width: 7px; stroke-opacity: 1; }
+.prov.cm-dot.target { stroke: var(--accent); stroke-width: 3; }
+
+/* Explorar: buscador y ficha con el alto reservado, para que el mapa no salte */
+.busca { position: relative; }
+.busca > svg { position: absolute; left: 12px; top: 13px; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.busca input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 6px 12px 6px 38px; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--bg); color: var(--ink); font: 400 max(1rem, 16px)/1.2 var(--f-body); }
+.busca ul { position: absolute; z-index: 12; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px rgba(10, 20, 30, .25); }
+.busca li button { display: block; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 700 1rem/1.25 var(--f-body); text-align: left; cursor: pointer; }
+.busca li button:hover, .busca li button:focus-visible { background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.busca small { display: block; font-weight: 400; font-size: 0.8125rem; color: var(--muted); }
+.busca .nada { padding: 10px; color: var(--muted); }
+.ficha { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 860px), (max-height: 520px) {
+  #infocard { overflow: visible; z-index: 4; }
+  .ficha { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-content: start; }
+  .ficha .eyebrow { display: none; } .ficha .iflag { grid-row: 1 / span 2; margin: 2px 0 0; } .ficha .ifnote { grid-column: 1 / -1; grid-row: 3; margin: 2px 0 0; }
+  .ficha .target-name { grid-column: 2; grid-row: 1; font-size: 1.4rem; } .ficha dl { grid-column: 2; grid-row: 2; }
+  .ficha .iflag[hidden] ~ .target-name, .ficha .iflag[hidden] ~ dl { grid-column: 1 / -1; }
+  .ficha .info dl, .info .ficha dl { grid-template-columns: auto 1fr; gap: 0 10px; }
+}
+
+/* Al terminar, los botones siempre a la vista */
+@media (max-width: 860px), (max-height: 520px) {
+  #endcard { padding-bottom: 0; max-height: 70%; }
+  .endrow { position: sticky; bottom: 0; margin: 0 -18px; padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--panel); border-top: 1px solid var(--rule); }
+  .endrow .btn { flex: 1 1 40%; min-height: 46px; }
+}
+
+/* Mi progreso y examen */
+.pg-mapa { margin: 12px 0 8px; border-radius: 12px; overflow: hidden; background: var(--sea); }
+.pg-mapa svg { display: block; width: 100%; height: auto; max-height: 46vh; pointer-events: none; }
+.pg-cifras { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.pg-cifras li { font-size: 0.9rem; } .pg-cifras b { font-family: var(--f-display); font-size: 1.15rem; }
+.pg-cifras li::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; border: 1px solid var(--line); }
+.pg-cifras .sw-ok::before { background: color-mix(in srgb, var(--ok) 55%, var(--land)); }
+.pg-cifras .sw-bad::before { background: repeating-linear-gradient(45deg, var(--bad) 0 1.5px, color-mix(in srgb, var(--bad) 40%, var(--land)) 1.5px 4.5px); }
+.pg-cifras .sw-no::before { background: var(--land); }
+.pg-ir { width: 100%; margin-top: 14px; }
+.pg-juegos { display: flex; flex-direction: column; }
+.pg-juegos button { display: grid; grid-template-columns: minmax(0, 7.5rem) 1fr auto; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pg-juegos button[aria-current] { background: color-mix(in srgb, var(--accent) 10%, transparent); font-weight: 700; }
+.pg-juegos button:focus-visible { outline: 2.5px solid var(--accent); }
+.pg-barra { display: block; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--line) 30%, transparent); overflow: hidden; }
+.pg-barra > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.pg-otros { display: flex; flex-wrap: wrap; gap: 8px; }
+.aj .field { margin-top: 12px; } .aj .field input, .aj .field select { min-height: 46px; box-sizing: border-box; width: 100%; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); font: 700 max(1rem, 16px)/1.2 var(--f-body); }
+.ex-juegos { margin: 14px 0 0; padding: 0; border: 0; } .ex-juegos legend { font-size: 0.875rem; color: var(--muted); padding: 0; }
+
+/* Panel del ordenador, algo más ancho: caben «Provincias», «Comunidades» y «Ríos y relieve» sin tocarse */
+@media (min-width: 861px) and (min-height: 521px) { body:not(.tablet) .app { grid-template-columns: minmax(0, 1fr) 364px; } }
+/* Ríos y montañas del mundo: líneas algo más finas, que el mundo entero es pequeño */
+body.montes .prov.fis.f-sierra { stroke-width: 5px; } body.montes .prov.fis.f-rio { stroke-width: 1.8px; }
+body.montes .prov.nogame { stroke-width: 0.4; }
+@media (max-width: 600px) { body.montes .prov.fis.f-sierra { stroke-width: 4px; } body.montes .prov.fis.f-rio { stroke-width: 1.5px; } }
+body.montes .prov.fis.f-rio.target, body.montes .prov.fis.f-sierra.target { stroke-width: 6px; }
